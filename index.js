@@ -4,7 +4,20 @@
  */
 
 const https = require('https');
+const fs = require('fs');
 const path = require('path');
+
+const STATIC_MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json; charset=utf-8'
+};
 
 const FIREBASE_DB_URL = (
   process.env.FIREBASE_DB_URL ||
@@ -984,6 +997,29 @@ module.exports = async function handler(req, res) {
 
   if (reqPath === '/api/gemini-config') {
     return sendJson(res, 200, { success: true, configured: Boolean(process.env.GEMINI_API_KEY) });
+  }
+
+  // 19. Static File Serving (index.html, dashboard.js, styles.css, favicon.svg)
+  if (!reqPath.startsWith('/api/')) {
+    const cleanRel = reqPath === '/' || reqPath === '' ? 'index.html' : reqPath.replace(/^\/+/, '');
+    const safeName = path.basename(cleanRel);
+    const searchDirs = [
+      __dirname,
+      path.join(__dirname, 'web'),
+      path.join(__dirname, '..'),
+      path.join(__dirname, '..', 'web'),
+      process.cwd(),
+      path.join(process.cwd(), 'web')
+    ];
+    for (const dir of searchDirs) {
+      const candidate = path.join(dir, safeName);
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        const ext = path.extname(candidate).toLowerCase();
+        res.statusCode = 200;
+        res.setHeader('Content-Type', STATIC_MIME[ext] || 'application/octet-stream');
+        return res.end(fs.readFileSync(candidate));
+      }
+    }
   }
 
   return sendJson(res, 404, { success: false, error: `Endpoint tidak ditemukan: ${reqPath}` });
