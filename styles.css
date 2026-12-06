@@ -1,0 +1,446 @@
+/* ==========================================================================
+   PestGuard - Smart Agriculture (Pertanian Cerdas) Theme Stylesheet
+   Tema: Persawahan Modern & Agro-Teknologi Hijau (Lush Paddy, Golden Harvest, Organic Soil)
+   ========================================================================== */
+
+:root {
+  /* Nuansa Hijau Pertanian & Alam */
+  --agri-dark: #0b341f;          /* Hijau daun tua / kanopi hutan sawah */
+  --agri-forest: #0f4429;        /* Warna utama sidebar */
+  --agri-sidebar-hover: #165635; /* Hover menu */
+  --agri-sidebar-active: #1e7046;/* Active menu */
+  --agri-leaf: #16a34a;          /* Hijau daun padi segar */
+  --agri-sprout: #22c55e;        /* Hijau tunas muda / indikator aktif */
+  --agri-light: #eaf6ee;         /* Latar belakang lembut / sage tint */
+  --agri-mint: #dcfce7;          /* Badge aman / optimal */
+
+  /* Nuansa Aksen Pertanian */
+  --harvest-gold: #d97706;       /* Emas bulir padi matang / harvest amber */
+  --harvest-light: #fef3c7;      /* Latar aksen padi */
+  --water-blue: #0284c7;         /* Air irigasi / kelembapan */
+  --water-light: #e0f2fe;        /* Latar air */
+  --soil-warm: #78350f;          /* Tanah subur / aksen hangat */
+
+  /* Latar Belakang & Kartu */
+  --body-bg: #eef6f1;            /* Embun pagi persawahan (paddy mist) */
+  --card-bg: #ffffff;
+  --card-border: #dbebe0;        /* Border lembut bernuansa sage */
+  --card-border-hover: #a7d6b3;
+  --text-dark: #0f291e;          /* Teks gelap berbasis hijau arang */
+  --text-muted: #4e735e;         /* Teks sekunder bernuansa moss */
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--body-bg);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(34, 197, 94, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(217, 119, 6, 0.04) 0px, transparent 50%);
+  background-attachment: fixed;
+  color: var(--text-dark);
+}
+
+/* ==========================================================================
+   SIDEBAR PERTANIAN CERDAS (DEEP PADDY GREEN WITH GOLDEN ACCENTS)
+   ========================================================================== */
+.sidebar-sipetik {
+  background: linear-gradient(180deg, #0b331f 0%, #0d3d25 50%, #082617 100%);
+  border-right: 1px solid rgba(34, 197, 94, 0.15);
+  box-shadow: 4px 0 24px rgba(11, 52, 31, 0.12);
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: margin-left;
+}
+
+.sidebar-sipetik.collapsed {
+  margin-left: -16rem;
+}
+
+@media (min-width: 768px) {
+  .sidebar-sipetik {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 30;
+  }
+}
+
+.sidebar-sipetik::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar-sipetik::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-sipetik::-webkit-scrollbar-thumb {
+  background: rgba(34, 197, 94, 0.25);
+  border-radius: 4px;
+}
+
+@media (max-width: 767px) {
+  .sidebar-sipetik {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 50 !important;
+    margin-left: 0 !important;
+    transform: translateX(-105%) !important;
+  }
+  .sidebar-sipetik.mobile-open {
+    transform: translateX(0) !important;
+  }
+}
+
+.sidebar-link {
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #c7eed5;
+  position: relative;
+  font-weight: 500;
+}
+
+.sidebar-link:hover {
+  background-color: var(--agri-sidebar-hover);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.sidebar-link.active {
+  background: linear-gradient(90deg, #1b6840 0%, #155534 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-link.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 15%;
+  bottom: 15%;
+  width: 4px;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 0 10px #4ade80;
+}
+
+/* ==========================================================================
+   CARDS & CONTAINERS (CLEAN WHITE WITH AGRI SAGE BORDER)
+   ========================================================================== */
+.sipetik-card {
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 12px rgba(11, 52, 31, 0.04);
+  transition: all 0.25s ease;
+}
+
+.sipetik-card:hover {
+  box-shadow: 0 8px 24px rgba(15, 68, 41, 0.08);
+  border-color: var(--card-border-hover);
+}
+
+/* Highlight Risk Card */
+.sipetik-risk-card {
+  border-radius: 1.25rem;
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.25);
+  transition: all 0.25s ease;
+}
+
+/* Status Indicator Dots */
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-dot.active {
+  background-color: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+  animation: pulse-green 2s infinite;
+}
+
+.status-dot.sim {
+  background-color: #f59e0b;
+  box-shadow: 0 0 10px #f59e0b;
+  animation: pulse-yellow 2s infinite;
+}
+
+.status-dot.inactive {
+  background-color: #ef4444;
+  box-shadow: 0 0 6px #ef4444;
+}
+
+@keyframes pulse-green {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+@keyframes pulse-yellow {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+/* ==========================================================================
+   STATUS BADGES & PILLS
+   ========================================================================== */
+.badge-pill-aman {
+  background-color: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.badge-pill-sedang {
+  background-color: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+}
+
+.badge-pill-bahaya {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.badge-pill-gerak {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #7dd3fc;
+}
+
+/* ==========================================================================
+   WATER FLOW WAVE ANIMATION
+   ========================================================================== */
+.water-flow-indicator {
+  position: relative;
+  overflow: hidden;
+}
+
+.water-flow-indicator::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.12), transparent);
+  animation: flow-wave 2.5s infinite linear;
+}
+
+@keyframes flow-wave {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(50%); }
+}
+
+/* ==========================================================================
+   PH SPECTRUM BAR
+   ========================================================================== */
+.ph-spectrum-bar {
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, 
+    #ef4444 0%,     /* pH 0-3 Asam kuat */
+    #f97316 25%,    /* pH 4-5 Asam */
+    #eab308 40%,    /* pH 6 Agak asam */
+    #16a34a 50%,    /* pH 7 Netral ideal tanaman */
+    #06b6d4 65%,    /* pH 8 Agak basa */
+    #3b82f6 80%,    /* pH 9-11 Basa */
+    #8b5cf6 100%    /* pH 12-14 Basa kuat */
+  );
+  position: relative;
+}
+
+.ph-needle {
+  position: absolute;
+  top: -3px;
+  width: 14px;
+  height: 14px;
+  background-color: #ffffff;
+  border: 2px solid #0f3d24;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   TABLE STYLING (HEADER KOTAK HIJAU TUA & GARIS PEMBATAS HITAM - STICKY HEADER)
+   ========================================================================== */
+.sipetik-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.sipetik-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.sipetik-table th {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: #14532d;
+  color: #ffffff;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  padding: 0.95rem 1.1rem;
+  border-bottom: 2px solid #000000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.sipetik-table th:first-child {
+  border-top-left-radius: 0.75rem;
+}
+
+.sipetik-table th:last-child {
+  border-top-right-radius: 0.75rem;
+}
+
+.sipetik-table td {
+  padding: 0.85rem 1.1rem;
+  font-size: 0.835rem;
+  border-bottom: 1px solid #000000;
+  color: #000000;
+  background-color: #ffffff;
+}
+
+.sipetik-table tr:hover td {
+  background-color: #f1f8f3;
+}
+
+/* ==========================================================================
+   SMART AGRI BUTTONS & ACCENTS
+   ========================================================================== */
+.btn-agri-primary {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+  transition: all 0.2s ease;
+}
+
+.btn-agri-primary:hover {
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-agri-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+  transition: all 0.2s ease;
+}
+
+.btn-agri-gold:hover {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   CUSTOM SCROLLBAR (SAGE GREEN TINT)
+   ========================================================================== */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #eef6f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #b5d5be;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #86b893;
+}
+
+/* ==========================================================================
+   MOBILE & TOUCH ADAPTATIONS (SMARTPHONE / TABLET < 768px)
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* Kompakkan layout kartu agar hemat ruang vertikal di HP */
+  .sipetik-card {
+    border-radius: 1rem;
+    padding: 0.85rem !important;
+  }
+
+  /* Bottom Dock Nav styling untuk HP */
+  .mobile-bottom-dock {
+    padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .mobile-nav-item {
+    color: #4e735e;
+    transition: all 0.18s ease;
+    flex: 1;
+    text-align: center;
+    border-radius: 0.75rem;
+    padding: 0.35rem 0.25rem;
+  }
+
+  .mobile-nav-item:hover, .mobile-nav-item:active {
+    color: #16a34a;
+  }
+
+  .mobile-nav-item.active {
+    color: #15803d !important;
+    background-color: #dcfce7;
+    font-weight: 700;
+  }
+
+  .mobile-nav-item.active svg {
+    stroke-width: 2.4;
+    color: #15803d !important;
+  }
+
+  /* Table styling di layar HP agar nyaman digeser */
+  .sipetik-table th {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .sipetik-table td {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* Modal Lightbox responsif penuh di HP */
+  #photoLightboxModal .bg-white {
+    max-height: 94vh;
+    border-radius: 1.25rem;
+    margin: 0.25rem;
+  }
+  #lightboxImage {
+    max-height: 52vh !important;
+  }
+
+  /* Segmented buttons full width di HP */
+  .period-btn, .photo-period-btn {
+    font-size: 0.72rem;
+    padding: 0.5rem 0.5rem;
+  }
+
+  /* Top header padding di HP */
+  header {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  /* Touch scrolling halus */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+

@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PestGuard - Sistem Monitoring Sawah & Kualitas Air Cerdas</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
+  <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg?v=1">
+  <link rel="apple-touch-icon" href="/favicon.svg?v=1">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css?v=5.5">
+</head>
+<body class="bg-[#eef6f1] text-[#0f291e] min-h-screen flex antialiased">
+
+  <!-- ========================================================================= -->
+  <!-- FLOATING IN-APP TOAST NOTIFICATION CONTAINER (POJOK KANAN ATAS)           -->
+  <!-- ========================================================================= -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+
+  <!-- ========================================================================= -->
+  <!-- 1. LEFT SIDEBAR (PESTGUARD FOREST GREEN)                                  -->
+  <!-- ========================================================================= -->
+  <aside id="mainSidebar" class="sidebar-sipetik w-64 h-screen md:sticky md:top-0 flex flex-col justify-between shrink-0 shadow-xl z-50 md:z-30 select-none overflow-y-auto">
+    <div class="p-6 space-y-8">
+      
+      <!-- Brand Logo Header & Close Button -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shadow-inner shrink-0">
+            <i data-lucide="sprout" class="w-6 h-6 stroke-[2.2]"></i>
+          </div>
+          <div class="truncate">
+            <h1 class="font-extrabold text-xl text-white tracking-wide uppercase flex items-center gap-1.5 font-sans">
+              PESTGUARD
+            </h1>
+            <p class="text-[10px] text-emerald-200/80 font-medium tracking-wider uppercase">IOT Monitor</p>
+          </div>
+        </div>
+
+        <!-- Tombol Tutup Sidebar -->
+        <button id="btnCloseSidebar" class="p-1.5 rounded-lg text-emerald-300/80 hover:text-white hover:bg-emerald-800/60 transition cursor-pointer" title="Tutup Menu Sidebar">
+          <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="space-y-1.5">
+        <!-- Menu 1: Dasbor -->
+        <a href="#dashboard" id="navItemDashboard" class="sidebar-link active flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Dasbor</span>
+        </a>
+
+        <!-- Menu 2: Data Sensor (Rekap Harian & Database SQL) -->
+        <a href="#sensordata" id="navItemSensorData" class="sidebar-link flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>Data Sensor</span>
+        </a>
+
+        <!-- Menu 2.5: Galeri Foto Kamera (Tiap 30 Menit) -->
+        <a href="#photos" id="navItemPhotos" class="sidebar-link flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          <span>Galeri Foto</span>
+          <span id="badgePhotoCount" class="ml-auto text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0</span>
+        </a>
+
+        <!-- Menu 3: Peringatan Hama & Kualitas Air -->
+        <a href="#alerts" id="navItemAlerts" class="sidebar-link flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+          <span>Peringatan</span>
+        </a>
+
+        <!-- Menu 3.5: Kontrol Stepper -->
+        <a href="#stepper" id="navItemStepper" class="sidebar-link flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium">
+          <i data-lucide="move" class="w-4 h-4"></i>
+          <span>Kontrol Stepper</span>
+        </a>
+
+        <!-- Menu 4: Pengaturan -->
+        <a href="#settings" id="navItemSettings" class="sidebar-link flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Pengaturan</span>
+        </a>
+      </nav>
+
+    </div>
+
+    <!-- Bottom Profile Widget (Persis Screenshot 1 & 2) -->
+    <div class="p-4 border-t border-emerald-800/60 bg-[#123324]/60 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-emerald-600/60 border border-emerald-400/40 flex items-center justify-center text-xs font-bold text-white shadow">
+          PG
+        </div>
+        <div>
+          <div class="text-xs font-bold text-white leading-tight">Admin PestGuard</div>
+          <a href="#settings" class="text-[11px] text-emerald-300/80 hover:text-white transition">Lihat Profil</a>
+        </div>
+      </div>
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-md shadow-emerald-400/50" title="Sistem Aktif"></span>
+    </div>
+  </aside>
+
+  <!-- Mobile Sidebar Backdrop Overlay -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-25 hidden transition-opacity"></div>
+
+  <!-- ========================================================================= -->
+  <!-- 2. MAIN WORKSPACE CONTENT AREA                                            -->
+  <!-- ========================================================================= -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Bar Navbar -->
+    <header class="bg-white border-b border-[#dbebe0] px-3 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between sticky top-0 z-20 shadow-xs">
+      <div class="flex items-center gap-2 sm:gap-3.5 min-w-0">
+        <!-- Tombol Toggle Buka/Tutup Sidebar -->
+        <button id="btnToggleSidebar" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition shadow-xs cursor-pointer shrink-0" title="Buka/Tutup Menu Sidebar">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <div class="truncate">
+          <h2 id="topBarPageTitle" class="text-base sm:text-xl font-bold text-slate-800 leading-tight truncate">Dasbor</h2>
+          <p id="topBarBreadcrumb" class="hidden sm:block text-xs text-slate-400 mt-0.5">Beranda / Dasbor</p>
+        </div>
+      </div>
+
+      <!-- Right Header Status & Controls (Fokus IP Perangkat) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Quick IP Input Box -->
+        <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-mono text-slate-600 shadow-2xs">
+          <i data-lucide="wifi" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+          <span class="text-slate-400 hidden sm:inline">IP:</span>
+          <input type="text" id="topNavIpInput" value="192.168.18.63" placeholder="192.168.18.63" class="bg-transparent text-xs w-28 sm:w-32 text-slate-800 font-bold focus:outline-none">
+          <button id="btnTopNavWifiConnect" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold transition shadow-xs cursor-pointer">Konek</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Views Container -->
+    <main class="p-3 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 flex-1 pb-24 md:pb-8">
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: DASBOR (DASHBOARD) - PERSIS SCREENSHOT 2                      -->
+      <!-- ===================================================================== -->
+      <section id="viewDashboard" class="space-y-6">
+        
+        <!-- Hidden status elements for background JS compatibility -->
+        <div id="connNoticeBanner" class="hidden"><span id="connNoticeText"></span><span id="lastUpdatedNotice"></span></div>
+
+        <!-- 6 KPI Cards Grid (2 Baris x 3 Kolom di Laptop, 2 Kolom di HP) -->
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          
+          <!-- CARD 1: SUHU -->
+          <div class="sipetik-card p-3 sm:p-5 flex flex-col items-center justify-between text-center min-h-[145px] sm:min-h-[160px]">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center mb-0.5 sm:mb-1">
+              <i data-lucide="thermometer" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]"></i>
+            </div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Suhu</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono my-0.5 sm:my-1" id="tempDisplay">-- °C</div>
+            <span class="px-2.5 sm:px-4 py-0.5 sm:py-1 text-[10px] sm:text-[11px] rounded-full bg-slate-100 text-slate-500 font-medium truncate max-w-full" id="tempStatusBadge">Menunggu ESP32...</span>
+          </div>
+
+          <!-- CARD 2: KELEMBAPAN UDARA (DHT22) -->
+          <div class="sipetik-card p-3 sm:p-5 flex flex-col items-center justify-between text-center min-h-[145px] sm:min-h-[160px]">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-cyan-50 text-cyan-500 flex items-center justify-center mb-0.5 sm:mb-1">
+              <i data-lucide="wind" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]"></i>
+            </div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kelembapan</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono my-0.5 sm:my-1" id="humidityDisplay">-- %</div>
+            <span class="px-2.5 sm:px-4 py-0.5 sm:py-1 text-[10px] sm:text-[11px] rounded-full bg-slate-100 text-slate-500 font-medium truncate max-w-full" id="humidityStatusBadge">Menunggu ESP32...</span>
+          </div>
+
+          <!-- CARD 3: RISIKO HAMA / STATUS AIR -->
+          <div id="riskCardHighlight" class="sipetik-risk-card p-3 sm:p-5 flex flex-col items-center justify-between text-center min-h-[145px] sm:min-h-[160px] bg-gradient-to-br from-slate-600 to-slate-700 text-white shadow-md">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/20 text-white flex items-center justify-center mb-0.5 sm:mb-1">
+              <i data-lucide="shield" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]"></i>
+            </div>
+            <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-slate-200">Risiko Hama & Kualitas Air</span>
+            <div class="text-lg sm:text-2xl font-black tracking-tight my-0.5 sm:my-1 uppercase" id="riskTitleDisplay">SIAGA SENSOR</div>
+            <span class="px-3 py-0.5 text-[9px] sm:text-[10px] rounded-full bg-black/20 text-white/90 font-medium" id="riskDescDisplay">Menunggu Data ESP32...</span>
+          </div>
+
+          <!-- CARD 4: PH AIR IRIGASI -->
+          <div class="sipetik-card p-3 sm:p-5 flex flex-col items-center justify-between text-center min-h-[145px] sm:min-h-[160px]">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mb-0.5 sm:mb-1">
+              <i data-lucide="flask-conical" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]"></i>
+            </div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">pH Air Irigasi</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono my-0.5 sm:my-1" id="phDisplay">--</div>
+            <span class="px-2.5 sm:px-4 py-0.5 sm:py-1 text-[10px] sm:text-[11px] rounded-full bg-slate-100 text-slate-500 font-medium truncate max-w-full" id="phStatusBadge">Menunggu ESP32...</span>
+          </div>
+
+          <!-- CARD 5: DEBIT AIR (FLOW RATE) -->
+          <div class="sipetik-card p-3 sm:p-5 flex flex-col items-center justify-between text-center min-h-[145px] sm:min-h-[160px] water-flow-indicator">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-0.5 sm:mb-1">
+              <i data-lucide="activity" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]"></i>
+            </div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Debit Air</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono my-0.5 sm:my-1" id="flowRateDisplay">0.00 <span class="text-xs font-normal text-slate-400">L/m</span></div>
+            <span class="px-2.5 sm:px-4 py-0.5 sm:py-1 text-[10px] sm:text-[11px] rounded-full bg-slate-100 text-slate-500 font-medium" id="flowStatusBadge">Siaga</span>
+          </div>
+
+          <!-- CARD 6: KAMERA ARDUCAM 8-PIN / LIVE STREAM -->
+          <div class="sipetik-card p-3 sm:p-5 flex flex-col items-center justify-between text-center min-h-[145px] sm:min-h-[160px]">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mb-0.5 sm:mb-1">
+              <i data-lucide="camera" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]"></i>
+            </div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kamera ArduCAM</span>
+            <div class="text-xl sm:text-2xl font-black text-rose-600 uppercase my-0.5 sm:my-1" id="camCardStatus">ARDUCAM SIAP</div>
+            <span class="px-3 py-0.5 text-[10px] sm:text-[11px] rounded-full bg-rose-50 text-rose-700 font-semibold border border-rose-200">ArduCAM 8-Pin</span>
+          </div>
+
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- 1. PESTGUARD SENSOR GRAPHS SECTION                                  -->
+        <!-- =================================================================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Chart 1: Tren Nilai pH Air -->
+          <div class="sipetik-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="p-1.5 rounded-lg bg-purple-50 text-purple-600">
+                  <i data-lucide="line-chart" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Tren Nilai pH Air</h4>
+                  <p class="text-[11px] text-slate-400">Monitoring fluktuasi asam/basa real-time</p>
+                </div>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 font-medium">Batas: 6.5 - 7.8</span>
+            </div>
+            <div class="relative h-60 w-full">
+              <canvas id="phChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Debit Air & Kelembapan -->
+          <div class="sipetik-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="p-1.5 rounded-lg bg-teal-50 text-teal-600">
+                  <i data-lucide="waves" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Debit Air & Kelembapan</h4>
+                  <p class="text-[11px] text-slate-400">Korelasi aliran (L/min) dan kelembapan (%)</p>
+                </div>
+              </div>
+              <button id="btnExportCSV" class="flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition font-medium">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                Ekspor Data
+              </button>
+            </div>
+            <div class="relative h-60 w-full">
+              <canvas id="flowHumidityChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- 2. PERINGATAN SISTEM & AI ANALISIS (DI BAWAH GRAFIK)                -->
+        <!-- =================================================================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Left: Peringatan Sistem -->
+          <div class="sipetik-card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-500"></i>
+                Peringatan Sistem
+              </h4>
+              <a href="#alerts" class="text-xs text-emerald-600 hover:underline">Kelola Ambang Batas →</a>
+            </div>
+            <div class="mt-3 p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-start gap-3">
+              <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+              <div>
+                <h5 id="alertBoxTitle" class="text-xs font-bold text-emerald-900 uppercase tracking-wider">STATUS SENSOR NORMAL</h5>
+                <p id="alertBoxDesc" class="text-xs text-emerald-700 mt-0.5">Seluruh parameter sensor (pH 7.24, Suhu 24.8°C, Kelembapan 68%) berada pada rentang ideal. Tidak ada ancaman stres air.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: AI Analisis & Rekomendasi -->
+          <div class="sipetik-card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <i data-lucide="brain-circuit" class="w-4 h-4 text-emerald-600"></i>
+                AI Analisis & Rekomendasi
+              </h4>
+              <span id="riskBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Risiko: Rendah</span>
+            </div>
+            <div class="mt-3 text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+              <p id="aiSmartRecommendation">💡 <strong>Rekomendasi Pintar:</strong> Kelembapan sejuk sangat mendukung fotosintesis tanaman. Pertahankan debit sirkulasi air 4.5 L/m pada jam 15:00 - 17:00 sore.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- 3. FITUR INTERAKTIF: TANYA PESTGUARD AI (AGRONOMIST CHAT ASSISTANT) -->
+        <!-- =================================================================== -->
+        <div class="sipetik-card p-5 space-y-4 shadow-sm border border-slate-200/80 rounded-2xl">
+          <!-- Header Tanya AI -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                  Tanya PestGuard AI
+                  <span class="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Online Assistant
+                  </span>
+                </h4>
+                <p class="text-xs text-slate-400">Tanyakan apa saja seputar kualitas air, hama padi, pemupukan, atau diagnosis sensor saat ini</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-center">
+              <!-- Gemini Config Button -->
+              <button id="btnOpenGeminiModal" class="px-2.5 py-1 text-xs rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center gap-1.5 transition cursor-pointer shadow-2xs font-medium" title="Hubungkan Google Gemini AI">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span id="geminiStatusLabel">Hubungkan Gemini AI</span>
+              </button>
+
+              <!-- Clear Chat Button -->
+              <button id="btnClearAiChat" class="px-2 py-1 text-xs text-slate-400 hover:text-slate-600 transition flex items-center gap-1 cursor-pointer rounded-lg hover:bg-slate-100" title="Bersihkan Percakapan">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Reset Chat</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Chat Messages Container -->
+          <div id="aiChatMessages" class="space-y-3 max-h-72 overflow-y-auto pr-1 text-xs">
+            <!-- Welcome Bot Message -->
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                <i data-lucide="bot" class="w-4 h-4"></i>
+              </div>
+              <div class="bg-emerald-50/80 border border-emerald-200/70 text-slate-700 p-3.5 rounded-2xl rounded-tl-none max-w-[90%] leading-relaxed shadow-2xs space-y-1">
+                <div class="font-bold text-emerald-900 flex items-center gap-1.5 text-[11px]">
+                  <span>PestGuard AI Agronomist</span>
+                  <span class="text-[9px] text-emerald-600 font-normal">Real-Time Sensor Sync</span>
+                </div>
+                <p id="aiWelcomeMsgText">Halo! Saya asisten AI pintar PestGuard. Saya terus memantau data sensor Anda secara langsung. Ada yang ingin ditanyakan tentang kualitas air irigasi, pencegahan hama wereng, dosis pupuk, atau kondisi tanaman padi saat ini?</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Suggestion Quick Chips (Tinggal Klik Tanpa Ketik) -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 text-[11px] select-none">
+            <span class="text-slate-400 font-medium whitespace-nowrap text-[10px]">Tinggal Klik:</span>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-600 hover:text-white whitespace-nowrap transition cursor-pointer font-medium">
+              🌫️ Cara Naikin & Turunin Kelembapan
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-600 hover:text-white whitespace-nowrap transition cursor-pointer font-medium">
+              🧪 Cara Jaga pH & Obat pH Up/Down
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-600 hover:text-white whitespace-nowrap transition cursor-pointer font-medium">
+              📋 Batas Semua Tanaman Hidroponik
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🥬 Batas Hidroponik Pakcoy
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🥬 Batas Hidroponik Bayam
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🥬 Batas Hidroponik Kangkung
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🥬 Batas Selada NFT
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🥬 Batas Caisim / Sawi
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🌿 Batas Seledri Hidroponik
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🍅 Batas Tomat Cherry
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🌶️ Batas Cabai Hidroponik
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🥒 Batas Timun Hidroponik
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              🍈 Batas Melon Hidroponik
+            </button>
+            <button class="ai-quick-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-600 whitespace-nowrap transition cursor-pointer">
+              📊 Cek status sensor tandon
+            </button>
+          </div>
+
+          <!-- Chat Input Form -->
+          <form id="aiChatForm" class="flex items-center gap-2 pt-1">
+            <div class="relative flex-1">
+              <input type="text" id="aiChatInput" placeholder="Ketik pertanyaan seputar sawah, air, hama, atau sensor..." class="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white focus:outline-none rounded-xl px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 transition pr-28 shadow-2xs">
+              <span id="aiTypingIndicator" class="hidden absolute right-3 top-2.5 flex items-center gap-1 text-[10px] text-emerald-600 font-semibold animate-pulse">
+                <span>AI Berpikir...</span>
+              </span>
+            </div>
+            <button type="submit" id="btnSendAiChat" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Kirim</span>
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2: DATA SENSOR & REKAP HARIAN - PERSIS SCREENSHOT 1              -->
+      <!-- ===================================================================== -->
+      <section id="viewSensorData" class="hidden space-y-5">
+
+        <!-- Summary KPI Cards Per Hari (3 Kolom) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sipetik-card p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="calendar" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Total Hari Terekam</span>
+              <div class="text-2xl font-black text-slate-800 font-mono" id="recapTotalDays">0 Hari</div>
+              <span class="text-[10px] text-slate-400 font-medium">Rekapitulasi Aktif</span>
+            </div>
+          </div>
+
+          <div class="sipetik-card p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+              <i data-lucide="flask-conical" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Rata-rata pH (7 Hari)</span>
+              <div class="text-2xl font-black text-slate-800 font-mono" id="recapAvgPh">-</div>
+              <span class="text-[10px] text-slate-400 font-medium">Rentang Netral</span>
+            </div>
+          </div>
+
+          <div class="sipetik-card p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+              <i data-lucide="thermometer" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Suhu Rata-rata</span>
+              <div class="text-2xl font-black text-slate-800 font-mono" id="recapAvgTemp">-</div>
+              <span class="text-[10px] text-slate-400 font-medium">Kondisi Sejuk</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Keterangan Status Box (Persis Screenshot 1) -->
+        <div class="sipetik-card p-4 bg-white border border-slate-200">
+          <div class="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            <i data-lucide="info" class="w-4 h-4 text-blue-600"></i>
+            KETERANGAN STATUS
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="badge-pill-aman px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Aman (Kondisi ideal / normal)
+            </span>
+            <span class="badge-pill-sedang px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Sedang (Waspada / Perlu pantauan)
+            </span>
+            <span class="badge-pill-bahaya px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Bahaya (Risiko tinggi / Ekstrem)
+            </span>
+            <span class="badge-pill-gerak px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-pink-500"></span> Debit (Aliran air terdeteksi)
+            </span>
+          </div>
+        </div>
+
+        <!-- Filter Box (Persis Screenshot 1) -->
+        <div class="sipetik-card p-5 bg-white border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <!-- Filter Periode Tampilan SQL (Realtime, Harian, Mingguan, Bulanan) -->
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+              <button id="btnPeriodRealtime" onclick="setSensorPeriod('realtime')" class="period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                <span>Log Real-Time</span>
+              </button>
+              <button id="btnPeriodDaily" onclick="setSensorPeriod('daily')" class="period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition cursor-pointer flex items-center justify-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                <span>Harian</span>
+              </button>
+              <button id="btnPeriodWeekly" onclick="setSensorPeriod('weekly')" class="period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition cursor-pointer flex items-center justify-center gap-1.5">
+                <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+                <span>Mingguan</span>
+              </button>
+              <button id="btnPeriodMonthly" onclick="setSensorPeriod('monthly')" class="period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition cursor-pointer flex items-center justify-center gap-1.5">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                <span>Bulanan</span>
+              </button>
+            </div>
+
+            <!-- Tombol Aksi: Refresh, Buka Layar Penuh, & Hapus Data -->
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button id="btnRefreshData" onclick="refreshSensorData()" class="flex-1 sm:flex-initial px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer" title="Muat ulang data terbaru langsung dari database SQL">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i> Refresh
+              </button>
+              <a id="btnOpenPhpMyAdmin" href="/sql-viewer" target="_blank" class="flex-1 sm:flex-initial px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white transition flex items-center justify-center gap-1.5 shadow-xs" title="Buka seluruh tabel SQL sensor_logs & snapshot_logs di layar penuh">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-white"></i> Buka Layar Penuh
+              </a>
+              <button id="btnDeleteSensorData" onclick="openDeleteDataModal()" class="flex-1 sm:flex-initial px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer" title="Hapus riwayat data sensor dari database">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i> Hapus Data
+              </button>
+            </div>
+            <span id="tableRecordCountInfo" class="hidden"></span>
+          </div>
+
+          <!-- Input Filters Grid (Tanpa Pencarian) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end text-xs">
+            <!-- Status Filter -->
+            <div class="lg:col-span-3 space-y-1">
+              <label class="font-bold text-slate-600">Status</label>
+              <select id="filterStatusSelect" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-emerald-500">
+                <option value="all">Semua Status</option>
+                <option value="Aman">Aman</option>
+                <option value="Sedang">Sedang</option>
+                <option value="Bahaya">Bahaya</option>
+              </select>
+            </div>
+
+            <!-- Dari Tanggal -->
+            <div class="lg:col-span-3 space-y-1">
+              <label class="font-bold text-slate-600">Dari Tanggal</label>
+              <input type="date" id="filterDateFrom" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-emerald-500">
+            </div>
+
+            <!-- Sampai Tanggal -->
+            <div class="lg:col-span-3 space-y-1">
+              <label class="font-bold text-slate-600">Sampai Tanggal</label>
+              <input type="date" id="filterDateTo" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-emerald-500">
+            </div>
+
+            <!-- Action Buttons: Filter & Reset -->
+            <div class="lg:col-span-3 flex items-center gap-2">
+              <button id="btnApplyFilter" class="flex-1 py-2 btn-agri-primary text-white font-bold rounded-lg transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="filter" class="w-3.5 h-3.5"></i> Filter
+              </button>
+              <button id="btnResetFilter" class="px-4 py-2 bg-white hover:bg-emerald-50/60 text-emerald-800 border border-emerald-300/80 font-semibold rounded-lg transition cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Sensor Table Card (Format Kolom Persis Google Sheets) -->
+        <div class="sipetik-card bg-white border border-slate-200 overflow-hidden shadow-xs">
+          <!-- Petunjuk geser tabel khusus di layar HP -->
+          <div class="sm:hidden px-3.5 py-2 bg-emerald-50/80 border-b border-emerald-100 text-[11px] text-emerald-800 flex items-center justify-between">
+            <span class="flex items-center gap-1 font-medium">
+              <i data-lucide="chevrons-right" class="w-3.5 h-3.5 text-emerald-600 animate-pulse"></i>
+              Geser ke kanan untuk melihat tabel lengkap
+            </span>
+            <span class="font-mono text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">6 Kolom</span>
+          </div>
+          <div class="overflow-x-auto max-h-[72vh] overflow-y-auto relative rounded-t-xl">
+            <table class="w-full text-left sipetik-table">
+              <thead class="sticky top-0 z-20">
+                <tr id="sensorTableHeaders">
+                  <th>WAKTU</th>
+                  <th>SUHU (°C)</th>
+                  <th>UDARA (%)</th>
+                  <th>PH AIR</th>
+                  <th>DEBIT AIR (L/MIN)</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="sensorTableBody">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Bottom Note (Persis Screenshot 1) -->
+          <div class="p-4 bg-slate-50/70 border-t border-slate-100 text-center text-xs text-slate-400 flex items-center justify-center gap-1.5 font-medium">
+            <i data-lucide="info" class="w-4 h-4 text-slate-400"></i>
+            <span>Data sensor diperbarui dan direkapitulasi secara otomatis per hari dari perangkat ESP32.</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2.5: GALERI FOTO KAMERA (SETIAP 30 MENIT)                          -->
+      <!-- ===================================================================== -->
+      <section id="viewPhotos" class="hidden space-y-6">
+        <!-- Action Buttons Galeri Foto -->
+        <div class="flex items-center justify-end gap-2 flex-wrap">
+          <button id="btnRefreshPhotos" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 shadow-xs">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-slate-500"></i> Segarkan Galeri
+          </button>
+          <button id="btnTriggerCaptureNow" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="aperture" class="w-3.5 h-3.5"></i> Ambil Foto Sekarang
+          </button>
+          <button id="btnDeleteAllPhotos" onclick="openDeletePhotosModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i> Hapus Foto
+          </button>
+          <span id="galleryPhotoTotalBadge" class="hidden">0 Foto</span>
+        </div>
+
+        <!-- Filter Toolbar Galeri Foto (Harian, Mingguan, Bulanan) -->
+        <div class="sipetik-card p-4 bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <!-- Tombol Pilihan Periode Foto (Grid 3 Kolom di HP) -->
+          <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+            <button id="btnPhotoPeriodDaily" onclick="setPhotoPeriod('daily')" class="photo-period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>Harian</span>
+            </button>
+            <button id="btnPhotoPeriodWeekly" onclick="setPhotoPeriod('weekly')" class="photo-period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition cursor-pointer flex items-center justify-center gap-1.5">
+              <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+              <span>Mingguan</span>
+            </button>
+            <button id="btnPhotoPeriodMonthly" onclick="setPhotoPeriod('monthly')" class="photo-period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition cursor-pointer flex items-center justify-center gap-1.5">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+              <span>Bulanan</span>
+            </button>
+          </div>
+
+          <!-- Filter Pemilih Tanggal Spesifik (Opsional) -->
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+            <div id="photoSpecificDateContainer" class="flex-1 sm:flex-initial flex items-center gap-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
+              <i data-lucide="filter" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span id="photoSpecificDateLabel" class="font-medium whitespace-nowrap">Pilih Hari:</span>
+              <input type="date" id="photoSpecificDateInput" onchange="applyPhotoSpecificDate(this.value)" class="bg-transparent text-xs text-slate-700 font-semibold focus:outline-none w-full">
+            </div>
+            <button id="btnResetPhotoFilter" onclick="resetPhotoPeriodFilter()" class="px-2.5 py-1 text-xs text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer shrink-0" title="Reset Filter Tanggal">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid Container Foto -->
+        <div id="photosGridContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <!-- Item foto akan di-render di sini via JavaScript -->
+        </div>
+
+        <!-- Empty State (Ketika belum ada foto) -->
+        <div id="photosEmptyState" class="hidden p-12 bg-white border border-slate-200 rounded-2xl text-center space-y-3 shadow-xs">
+          <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto">
+            <i data-lucide="image-off" class="w-7 h-7 stroke-1"></i>
+          </div>
+          <h4 class="font-bold text-slate-700">Belum Ada Foto Tersimpan</h4>
+          <p class="text-xs text-slate-400 max-w-md mx-auto">
+            Foto akan otomatis diambil dari kamera ESP32 setiap 30 menit, atau Anda bisa menekan tombol <strong>"Ambil Foto Sekarang"</strong> di atas.
+          </p>
+        </div>
+
+        <!-- Modal Lightbox Preview Foto Penuh & Inspeksi AI Roboflow -->
+        <div id="photoLightboxModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-4">
+          <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl relative animate-in fade-in zoom-in duration-200 flex flex-col max-h-[92vh]">
+            <div class="p-3.5 sm:p-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="camera" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span id="lightboxPhotoTitle" class="font-mono text-xs font-semibold text-slate-200 truncate">Foto Monitoring</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="btnLightboxInspectAi" onclick="runAiInspectionOnCurrentPhoto()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300 animate-pulse"></i>
+                  <span id="btnLightboxInspectAiText">Inspeksi AI Roboflow</span>
+                </button>
+                <a id="lightboxDownloadBtn" href="#" download class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition" title="Unduh Foto">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                </a>
+                <button id="lightboxCloseBtn" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
+                  <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Viewfinder Area with Bounding Box Container -->
+            <div class="p-2 sm:p-3 bg-black/95 flex items-center justify-center relative overflow-hidden flex-1 min-h-[260px] max-h-[60vh]">
+              <div id="lightboxImageWrapper" class="relative inline-flex items-center justify-center max-h-full max-w-full">
+                <img id="lightboxImage" src="" alt="Snapshot Full" class="max-h-[58vh] max-w-full object-contain rounded-lg">
+                <div id="lightboxAiBoxesContainer" class="absolute inset-0 pointer-events-none"></div>
+              </div>
+            </div>
+
+            <!-- AI Diagnosis Results Box (Roboflow Workflow) -->
+            <div id="lightboxAiResultBox" class="hidden p-3.5 bg-slate-900 border-t border-slate-800 text-white space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+                <div class="flex items-center gap-2">
+                  <span id="lightboxAiStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+                    <span id="lightboxAiStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="lightboxAiStatusText">Hasil Inspeksi</span>
+                  </span>
+                  <span class="text-[10px] text-slate-400 font-mono">Model: <code class="text-emerald-300">inspeksi-daun-hidroponik</code></span>
+                </div>
+                <div class="text-[10px] text-slate-400 font-mono" id="lightboxAiTimeText">-</div>
+              </div>
+              
+              <p id="lightboxAiSummaryText" class="text-xs text-slate-200 leading-relaxed"></p>
+
+              <div id="lightboxAiDetectionsList" class="flex flex-wrap gap-1.5 text-xs"></div>
+            </div>
+
+            <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
+              <span id="lightboxTimestamp" class="font-mono text-slate-500">Waktu Pengambilan: -</span>
+              <a id="lightboxOpenNewTabBtn" href="#" target="_blank" class="text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-1">
+                Buka Tab Baru <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: PERINGATAN & ALARM                                            -->
+      <!-- ===================================================================== -->
+      <section id="viewAlerts" class="hidden space-y-6">
+
+        <!-- Kartu Utama: Notifikasi Push HP Nyata (Khusus Air Mati via ntfy.sh) -->
+        <div class="sipetik-card p-6 border-l-4 border-l-rose-500 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <i data-lucide="bell-ring" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-800">Notifikasi HP — Khusus Air Mati</h4>
+                <p class="text-xs text-slate-500">Kirim notifikasi langsung ke status bar HP (Android &amp; iPhone) walau browser ditutup, fokus hanya saat aliran air berhenti.</p>
+              </div>
+            </div>
+            <span id="waterAlertLiveBadge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Menunggu Sensor Air...</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end text-xs">
+            <div class="lg:col-span-5">
+              <label class="font-bold text-slate-700 block mb-1">Topik Aplikasi ntfy (Nama Unik Rahasia Anda)</label>
+              <div class="flex items-center gap-2">
+                <input type="text" id="waterAlertTopicInput" placeholder="Contoh: pestguard-air-marvin" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono text-xs font-semibold text-slate-800">
+                <button type="button" id="btnGenWaterTopic" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition shrink-0 cursor-pointer" title="Buat nama topik acak">Acak</button>
+              </div>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="font-bold text-slate-700 block mb-1">Tunda Deteksi (detik)</label>
+              <input type="number" id="waterAlertDelayInput" min="3" max="300" value="15" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono text-xs font-bold text-slate-800">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="font-bold text-slate-700 block mb-1">Ulangi Tiap (menit)</label>
+              <input type="number" id="waterAlertCooldownInput" min="1" max="180" value="10" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono text-xs font-bold text-slate-800">
+            </div>
+            <div class="lg:col-span-3 flex items-center gap-2">
+              <button type="button" id="btnSaveWaterAlert" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition shadow-sm cursor-pointer">Simpan</button>
+              <button type="button" id="btnTestWaterAlert" class="flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl transition shadow-sm cursor-pointer">Tes ke HP</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+            <div class="flex flex-wrap items-center gap-5">
+              <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+                <input type="checkbox" id="chkWaterAlertEnabled" checked class="w-4 h-4 accent-rose-600 rounded cursor-pointer">
+                <span>Aktifkan Notif HP saat Air Mati</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600">
+                <input type="checkbox" id="chkWaterAlertRecover" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                <span>Kirim notif juga saat air menyala kembali</span>
+              </label>
+            </div>
+            <span id="waterAlertStatusMsg" class="text-[11px] font-semibold text-slate-500"></span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 space-y-1">
+            <div class="font-bold text-slate-700">Cara Terima Notifikasi di HP (Gratis, 1 Menit):</div>
+            <div>1. Install aplikasi gratis <strong>ntfy</strong> di Play Store (Android) atau App Store (iPhone).</div>
+            <div>2. Buka app <strong>ntfy</strong> → tekan tombol <strong>+</strong> → ketik <strong>Nama Topik</strong> yang sama dengan kolom di atas → <strong>Subscribe</strong>.</div>
+            <div>3. Klik tombol <strong>Simpan</strong> lalu <strong>Tes ke HP</strong> — notifikasi langsung berbunyi di HP Anda.</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="sipetik-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
+                Konfigurasi Ambang Batas Aman
+              </h4>
+              <button id="btnToggleAiThresholdAdvisor" class="px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-300 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-2xs">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span>Tanya AI Batas Ideal</span>
+              </button>
+            </div>
+            
+            <div class="space-y-3 text-xs">
+              <!-- 1. Rentang pH -->
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Rentang Aman pH Air (Min - Max)</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="relative">
+                    <span class="absolute left-2.5 top-2 text-slate-400 font-mono text-[11px]">Min:</span>
+                    <input type="number" step="0.1" id="settingPhMin" value="6.5" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-10 pr-2 font-mono text-slate-800">
+                  </div>
+                  <div class="relative">
+                    <span class="absolute left-2.5 top-2 text-slate-400 font-mono text-[11px]">Max:</span>
+                    <input type="number" step="0.1" id="settingPhMax" value="7.8" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-10 pr-2 font-mono text-slate-800">
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Rentang Kelembapan Udara (%) -->
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Rentang Aman Kelembapan Udara (% RH)</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="relative">
+                    <span class="absolute left-2.5 top-2 text-slate-400 font-mono text-[11px]">Min:</span>
+                    <input type="number" id="settingHumMin" value="55" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-10 pr-2 font-mono text-slate-800" placeholder="55">
+                  </div>
+                  <div class="relative">
+                    <span class="absolute left-2.5 top-2 text-slate-400 font-mono text-[11px]">Max:</span>
+                    <input type="number" id="settingHumMax" value="75" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-10 pr-2 font-mono text-slate-800" placeholder="75">
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Rentang Suhu Aman Lingkungan / Tandon (°C) (Menggantikan Flow sesuai permintaan user) -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="font-bold text-slate-700 block">Rentang Suhu Aman (°C)</label>
+                  <span class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-mono font-semibold">Sensor DHT22 / Suhu</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="relative">
+                    <span class="absolute left-2.5 top-2 text-slate-400 font-mono text-[11px]">Min:</span>
+                    <input type="number" step="0.5" id="settingTempMin" value="20.0" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-10 pr-2 font-mono text-slate-800" placeholder="20.0">
+                  </div>
+                  <div class="relative">
+                    <span class="absolute left-2.5 top-2 text-slate-400 font-mono text-[11px]">Max:</span>
+                    <input type="number" step="0.5" id="settingTempMax" value="28.0" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-10 pr-2 font-mono text-slate-800" placeholder="28.0">
+                  </div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1">Suhu &gt; 28°C menurunkan oksigen terlarut dan memicu busuk akar (*Pythium*).</p>
+              </div>
+
+              <!-- 4. Peringatan Notifikasi Website (Pop-up Toast & Browser Push) -->
+              <div class="flex items-center justify-between p-3 bg-emerald-50/70 rounded-xl border border-emerald-200/80">
+                <div>
+                  <span class="font-bold text-emerald-900 block flex items-center gap-1.5">
+                    <i data-lucide="bell" class="w-3.5 h-3.5 text-emerald-600"></i>
+                    Notifikasi Website (Pop-up & Browser)
+                  </span>
+                  <span class="text-[11px] text-emerald-700">Munculkan banner notifikasi melayang di website & notifikasi desktop</span>
+                </div>
+                <input type="checkbox" id="settingWebNotification" checked class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+              </div>
+
+              <!-- 5. Peringatan Suara Audio -->
+              <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <div>
+                  <span class="font-bold text-slate-700 block">Peringatan Suara Audio</span>
+                  <span class="text-[11px] text-slate-400">Bunyikan alarm saat nilai di luar batas</span>
+                </div>
+                <input type="checkbox" id="settingSoundAlert" checked class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+              </div>
+
+              <!-- Tombol Simpan -->
+              <button id="btnSaveThresholdSettings" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-bold rounded-xl transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Pengaturan Ambang Batas</span>
+              </button>
+
+              <div id="thresholdSaveNotice" class="hidden p-2.5 rounded-xl text-center text-xs"></div>
+            </div>
+
+            <!-- Panel Rekomendasi Ambang Batas Berdasarkan Tanaman (Tinggal Klik Tanpa Ketik) -->
+            <div id="aiThresholdAdvisorBox" class="mt-4 p-4 rounded-xl bg-gradient-to-br from-emerald-50 via-teal-50 to-green-50 border border-emerald-200/90 space-y-3 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="sprout" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <h5 class="font-bold text-xs text-emerald-950">Rekomendasi AI Ambang Batas Hidroponik</h5>
+                </div>
+                <span class="text-[10px] text-emerald-700 bg-emerald-100 font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <i data-lucide="mouse-pointer-click" class="w-3 h-3"></i>
+                  1-Klik Terapkan
+                </span>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-semibold text-slate-600 block">Pilih tanaman hidroponik Anda (Klik tombol di bawah):</span>
+                  <button type="button" onclick="openAddCustomPlantModal()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center gap-1 shadow-xs active:scale-95">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>+ Tambah Tanaman Sendiri</span>
+                  </button>
+                </div>
+                <!-- Kancing Tanaman Hidroponik Cepat Sekali Klik -->
+                <div class="flex flex-wrap gap-1.5" id="plantPresetChipsContainer">
+                  <button type="button" data-plant="pakcoy" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white border border-emerald-600 text-[11px] font-bold transition cursor-pointer shadow-xs flex items-center gap-1 active:scale-95">
+                    🥬 Pakcoy
+                  </button>
+                  <button type="button" data-plant="bayam" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🥬 Bayam
+                  </button>
+                  <button type="button" data-plant="selada" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🥬 Selada
+                  </button>
+                  <button type="button" data-plant="caisim" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🥬 Caisim / Sawi
+                  </button>
+                  <button type="button" data-plant="kangkung" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🥬 Kangkung
+                  </button>
+                  <button type="button" data-plant="seledri" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🌿 Seledri
+                  </button>
+                  <button type="button" data-plant="kale" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🥬 Kale
+                  </button>
+                  <button type="button" data-plant="tomat" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🍅 Tomat Cherry
+                  </button>
+                  <button type="button" data-plant="cabai" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🌶️ Cabai / Rawit
+                  </button>
+                  <button type="button" data-plant="timun" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🥒 Timun
+                  </button>
+                  <button type="button" data-plant="melon" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🍈 Melon
+                  </button>
+                  <button type="button" data-plant="stroberi" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🍓 Stroberi
+                  </button>
+                  <button type="button" data-plant="mint" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🍃 Daun Mint
+                  </button>
+                  <button type="button" data-plant="daunbawang" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🌱 Daun Bawang
+                  </button>
+                  <button type="button" data-plant="kemangi" class="plant-chip-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-slate-700 hover:text-emerald-800 text-[11px] font-medium transition cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95">
+                    🌿 Kemangi
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kartu Hasil Rekomendasi Tanaman Terpilih -->
+              <div id="plantAdvisorResultCard" class="bg-white/95 p-3 rounded-xl border border-emerald-200 shadow-2xs space-y-2">
+                <div class="flex items-center justify-between border-b border-emerald-100 pb-2">
+                  <span id="selectedPlantTitle" class="text-xs font-bold text-emerald-950 flex items-center gap-1">
+                    🥬 Rekomendasi Tanaman Bayam
+                  </span>
+                  <button id="btnApplyCurrentPlantPreset" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold rounded-lg transition shadow-xs cursor-pointer flex items-center gap-1 active:scale-95">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                    <span>Terapkan Batas Ini</span>
+                  </button>
+                </div>
+
+                <div id="selectedPlantDetailsContent" class="text-[11px] text-slate-700 leading-relaxed space-y-1">
+                  <!-- Diisi otomatis oleh JavaScript -->
+                </div>
+              </div>
+
+              <!-- Accordion / Panduan Praktis Kelembapan, Obat pH & Tabel Lengkap -->
+              <div class="border border-emerald-200 rounded-xl overflow-hidden bg-emerald-50/40 text-xs">
+                <button type="button" onclick="document.getElementById('hydroHelpPanel').classList.toggle('hidden')" class="w-full p-3 font-bold text-emerald-900 flex items-center justify-between hover:bg-emerald-100/50 transition cursor-pointer">
+                  <span class="flex items-center gap-1.5">
+                    <i data-lucide="book-open" class="w-4 h-4 text-emerald-700"></i>
+                    Panduan Lengkap: Cara Atur Kelembapan, Obat pH &amp; Tabel Semua Tanaman
+                  </span>
+                  <span class="text-[10px] text-emerald-700 font-semibold underline">Buka / Tutup</span>
+                </button>
+
+                <div id="hydroHelpPanel" class="hidden p-4 bg-white border-t border-emerald-200 space-y-4">
+                  <!-- 1. Panduan Kelembapan -->
+                  <div class="space-y-1.5">
+                    <h5 class="font-bold text-slate-800 text-xs flex items-center gap-1.5 text-emerald-800">
+                      <i data-lucide="wind" class="w-3.5 h-3.5 text-emerald-600"></i>
+                      1. Cara Menaikkan &amp; Menurunkan Kelembapan (Ideal: 60% – 75%)
+                    </h5>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
+                      <div class="p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-lg">
+                        <span class="font-bold text-emerald-950 block mb-1">📈 Cara Menaikkan Kelembapan (Jika &lt; 50%):</span>
+                        <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+                          <li>Pasang nozel pengabutan (*misting / fogger*) nyala 30 detik tiap 10–15 menit di siang hari.</li>
+                          <li>Siram / basahi lantai bawah meja tanam (*wet floor method*).</li>
+                          <li>Pasang paranet (50% – 65%) untuk menahan panas matahari berlebih.</li>
+                        </ul>
+                      </div>
+                      <div class="p-2.5 bg-amber-50/70 border border-amber-200 rounded-lg">
+                        <span class="font-bold text-amber-950 block mb-1">📉 Cara Menurunkan Kelembapan (Jika &gt; 80%):</span>
+                        <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+                          <li>Nyalakan kipas sirkulasi / *exhaust fan* agar udara basah terbuang.</li>
+                          <li>Buka ventilasi samping greenhouse / atap monitor.</li>
+                          <li>Renggangkan jarak lubang tanam (15–20 cm) agar sela daun tidak lembap jamur.</li>
+                          <li>Hindari menyiram daun di sore / malam hari.</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 2. Panduan Obat pH -->
+                  <div class="space-y-1.5">
+                    <h5 class="font-bold text-slate-800 text-xs flex items-center gap-1.5 text-emerald-800">
+                      <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-emerald-600"></i>
+                      2. Cara Jaga pH, Obat pH Normal &amp; Takaran Dosis
+                    </h5>
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] space-y-1.5">
+                      <p><strong>• Berapa pH Normal Hidroponik?</strong> Standar ideal adalah <strong>5.5 – 6.5</strong> (rata-rata <strong>6.0</strong>). Pada rentang ini nutrisi terserap 100% tanpa terbakar/mengendap.</p>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div class="p-2 bg-rose-50 border border-rose-200 rounded">
+                          <strong class="text-rose-900 block">🔴 Jika pH &gt; 6.5 (Terlalu Basa/Alkalin):</strong>
+                          <span>Gunakan <strong>pH Down</strong> (Asam Fosfat). Dosis: <strong>0.5 – 1 ml per 10 Liter air tandon</strong>. Larutkan dalam gayung, tuang ke tandon, tunggu 15–30 menit lalu ukur ulang.</span>
+                        </div>
+                        <div class="p-2 bg-blue-50 border border-blue-200 rounded">
+                          <strong class="text-blue-900 block">🔵 Jika pH &lt; 5.5 (Terlalu Asam):</strong>
+                          <span>Gunakan <strong>pH Up</strong> (Kalium Hidroksida KOH). Dosis: <strong>0.5 – 1 ml per 10 Liter air tandon</strong>. Larutkan dalam gayung, aduk merata dan tunggu 15–30 menit sebelum ukur ulang.</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 3. Tabel Baku Semua Tanaman -->
+                  <div class="space-y-1.5">
+                    <h5 class="font-bold text-slate-800 text-xs flex items-center gap-1.5 text-emerald-800">
+                      <i data-lucide="table" class="w-3.5 h-3.5 text-emerald-600"></i>
+                      3. Tabel Parameter Baku Semua Tanaman Hidroponik
+                    </h5>
+                    <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                      <table class="w-full text-[11px] text-left border-collapse">
+                        <thead class="bg-emerald-100/70 text-emerald-950 font-bold">
+                          <tr>
+                            <th class="p-2 border-b">Tanaman</th>
+                            <th class="p-2 border-b">pH Ideal</th>
+                            <th class="p-2 border-b">PPM AB Mix</th>
+                            <th class="p-2 border-b">EC (mS/cm)</th>
+                            <th class="p-2 border-b">Suhu Ideal</th>
+                            <th class="p-2 border-b">Kelembapan (RH)</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🥬 Pakcoy</td><td class="p-2 font-mono">6.0 – 7.0</td><td class="p-2 font-mono">840 – 1200</td><td class="p-2 font-mono">1.5 – 2.0</td><td class="p-2">20 – 28°C</td><td class="p-2">60% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🥬 Bayam Hijau / Merah</td><td class="p-2 font-mono">6.0 – 6.8</td><td class="p-2 font-mono">900 – 1200</td><td class="p-2 font-mono">1.2 – 1.6</td><td class="p-2">22 – 28°C</td><td class="p-2">60% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🥬 Kangkung</td><td class="p-2 font-mono">5.8 – 6.8</td><td class="p-2 font-mono">1050 – 1400</td><td class="p-2 font-mono">1.5 – 2.0</td><td class="p-2">22 – 32°C</td><td class="p-2">65% – 85%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🥬 Selada (Lettuce / Romaine)</td><td class="p-2 font-mono">5.5 – 6.5</td><td class="p-2 font-mono">560 – 840</td><td class="p-2 font-mono">0.8 – 1.2</td><td class="p-2">18 – 26°C</td><td class="p-2">65% – 80%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🥬 Caisim / Sawi Manis</td><td class="p-2 font-mono">5.5 – 6.5</td><td class="p-2 font-mono">1000 – 1200</td><td class="p-2 font-mono">1.5 – 1.8</td><td class="p-2">20 – 29°C</td><td class="p-2">60% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🌿 Seledri</td><td class="p-2 font-mono">5.8 – 6.8</td><td class="p-2 font-mono">1200 – 1600</td><td class="p-2 font-mono">1.8 – 2.4</td><td class="p-2">18 – 26°C</td><td class="p-2">60% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🥬 Kale (Curly / Nero)</td><td class="p-2 font-mono">5.5 – 6.5</td><td class="p-2 font-mono">1200 – 1800</td><td class="p-2 font-mono">1.8 – 2.5</td><td class="p-2">18 – 26°C</td><td class="p-2">55% – 70%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🍅 Tomat Cherry</td><td class="p-2 font-mono">5.8 – 6.5</td><td class="p-2 font-mono">1400 – 2000</td><td class="p-2 font-mono">2.0 – 2.8</td><td class="p-2">20 – 28°C</td><td class="p-2">60% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🌶️ Cabai / Rawit</td><td class="p-2 font-mono">5.8 – 6.5</td><td class="p-2 font-mono">1260 – 1750</td><td class="p-2 font-mono">1.8 – 2.5</td><td class="p-2">22 – 30°C</td><td class="p-2">60% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🥒 Timun Jepang</td><td class="p-2 font-mono">5.5 – 6.0</td><td class="p-2 font-mono">1190 – 1750</td><td class="p-2 font-mono">1.7 – 2.5</td><td class="p-2">22 – 28°C</td><td class="p-2">65% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🍈 Melon Dutch Bucket</td><td class="p-2 font-mono">5.8 – 6.5</td><td class="p-2 font-mono">1500 – 2200</td><td class="p-2 font-mono">2.0 – 2.8</td><td class="p-2">22 – 30°C</td><td class="p-2">55% – 70%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🍓 Stroberi</td><td class="p-2 font-mono">5.5 – 6.5</td><td class="p-2 font-mono">700 – 900</td><td class="p-2 font-mono">1.0 – 1.4</td><td class="p-2">16 – 24°C</td><td class="p-2">65% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🍃 Daun Mint</td><td class="p-2 font-mono">5.5 – 6.5</td><td class="p-2 font-mono">1400 – 1680</td><td class="p-2 font-mono">2.0 – 2.4</td><td class="p-2">18 – 24°C</td><td class="p-2">60% – 70%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🌱 Daun Bawang / Prei</td><td class="p-2 font-mono">6.0 – 7.0</td><td class="p-2 font-mono">980 – 1260</td><td class="p-2 font-mono">1.4 – 1.8</td><td class="p-2">18 – 26°C</td><td class="p-2">60% – 75%</td></tr>
+                          <tr class="hover:bg-slate-50"><td class="p-2 font-semibold">🌿 Kemangi / Basil</td><td class="p-2 font-mono">5.5 – 6.5</td><td class="p-2 font-mono">700 – 1120</td><td class="p-2 font-mono">1.0 – 1.6</td><td class="p-2">20 – 28°C</td><td class="p-2">55% – 70%</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KARTU LOG RIWAYAT PERINGATAN -->
+          <div class="sipetik-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i>
+                Log Riwayat Peringatan Terbaru
+              </h4>
+              <button id="btnClearAlertHistory" class="text-[11px] text-slate-400 hover:text-slate-600 transition flex items-center gap-1 cursor-pointer" title="Bersihkan Riwayat">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Bersihkan</span>
+              </button>
+            </div>
+            <div id="alertHistoryList" class="space-y-2 text-xs max-h-[460px] overflow-y-auto pr-1">
+              <div class="p-3 bg-emerald-50/70 border border-emerald-200/60 rounded-xl flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-emerald-800 block">Sistem Monitoring Aktif</span>
+                  <span class="text-slate-500 text-[11px]">Seluruh sensor berada dalam rentang ambang batas aman.</span>
+                </div>
+                <span class="badge-pill-aman px-2.5 py-0.5 rounded-full text-[10px] font-bold">Aman</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 4: PENGATURAN                                                    -->
+      <!-- ===================================================================== -->
+      <section id="viewSettings" class="hidden space-y-6">
+        <div>
+          <h3 class="text-xl font-bold text-slate-800 leading-tight">Pengaturan Sistem & ESP32</h3>
+          <p class="text-xs text-slate-500">Kelola koneksi Wi-Fi perangkat, endpoint sensor, dan profil sistem.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="sipetik-card p-6 space-y-4">
+            <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <i data-lucide="wifi" class="w-4 h-4 text-emerald-600"></i>
+              Koneksi Jaringan ESP32
+            </h4>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Alamat IP ESP32-S3</label>
+                <input type="text" id="settingsEspIp" value="192.168.18.63" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-emerald-700 font-bold">
+              </div>
+              <button id="btnSettingsAutoDiscover" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition flex items-center justify-center gap-1.5">
+                <i data-lucide="search" class="w-4 h-4"></i> Auto-Discover IP di Jaringan Lokal
+              </button>
+            </div>
+          </div>
+
+          <!-- Informasi Status MySQL Database (XAMPP) -->
+          <div class="sipetik-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 text-emerald-600"></i>
+                Database Lokal MySQL (XAMPP)
+              </h4>
+              <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold border border-emerald-200">
+                ● Aktif &amp; Terhubung
+              </span>
+            </div>
+            
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                  <span class="text-slate-400 block text-[10px] font-bold uppercase">Nama Database</span>
+                  <span class="font-mono font-bold text-slate-800 text-xs">pestguard_db</span>
+                </div>
+                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                  <span class="text-slate-400 block text-[10px] font-bold uppercase">Port / Host</span>
+                  <span class="font-mono font-bold text-slate-800 text-xs">3306 / localhost</span>
+                </div>
+                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                  <span class="text-slate-400 block text-[10px] font-bold uppercase">Tabel Data Sensor</span>
+                  <span class="font-mono font-bold text-emerald-700 text-xs">sensor_logs</span>
+                </div>
+                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                  <span class="text-slate-400 block text-[10px] font-bold uppercase">Tabel Foto Snapshot</span>
+                  <span class="font-mono font-bold text-emerald-700 text-xs">snapshot_logs</span>
+                </div>
+              </div>
+
+              <div class="p-3 bg-emerald-50/70 rounded-xl border border-emerald-200/80 text-[11px] text-emerald-900 leading-relaxed">
+                ✓ Seluruh data sensor &amp; snapshot foto tersimpan otomatis ke MySQL XAMPP. Google Sheets sudah dinonaktifkan sepenuhnya.
+              </div>
+
+              <div class="pt-1">
+                <a href="http://localhost/phpmyadmin/index.php?route=/sql&db=pestguard_db" target="_blank" class="w-full py-2 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
+                  <i data-lucide="external-link" class="w-4 h-4 text-white"></i> Buka Database di phpMyAdmin
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PENGATURAN JADWAL PENGAMBILAN & RETENSI DATA OTOMATIS -->
+        <div class="sipetik-card p-6 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-xs">
+                <i data-lucide="timer" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                  Jadwal Pengambilan &amp; Retensi Data Otomatis
+                  <span class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    Otomatisasi Sistem
+                  </span>
+                </h3>
+                <p class="text-xs text-slate-400">Atur frekuensi pencatatan data sensor saja, serta batas waktu penghapusan riwayat database. (Foto otomatis diatur di menu Kontrol Stepper.)</p>
+              </div>
+            </div>
+            <button id="btnSaveScheduleSettings" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>Simpan Pengaturan</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Kolom 1: Berapa Menit Sekali Ambil Data Sensor -->
+            <div class="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-4 flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-800">Frekuensi Pengambilan Data Sensor</h4>
+                    <p class="text-[11px] text-slate-500">Khusus pencatatan data sensor (tanpa ambil foto)</p>
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-1">
+                  <label for="selectCaptureInterval" class="text-xs font-semibold text-slate-700 block">
+                    Interval Otomatis (Data Sensor Saja)
+                  </label>
+                  <div class="relative">
+                    <select id="selectCaptureInterval" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold text-slate-800 focus:outline-emerald-500 focus:border-emerald-500 shadow-2xs">
+                      <option value="1">⏱️ Tiap 1 Menit (Sangat Cepat - Monitoring Intensif)</option>
+                      <option value="2">⏱️ Tiap 2 Menit</option>
+                      <option value="5" selected>⏱️ Tiap 5 Menit (Standar Direkomendasikan)</option>
+                      <option value="10">⏱️ Tiap 10 Menit</option>
+                      <option value="15">⏱️ Tiap 15 Menit</option>
+                      <option value="30">⏱️ Tiap 30 Menit</option>
+                      <option value="60">⏱️ Tiap 60 Menit (1 Jam)</option>
+                    </select>
+                  </div>
+                  <p class="text-[11px] text-slate-500 leading-relaxed">
+                    Sistem hanya merekam pembacaan sensor (pH, suhu, kelembapan, debit air) ke tabel <code class="font-mono text-emerald-700 font-bold">sensor_logs</code> setiap interval waktu ini, tanpa mengambil foto otomatis.
+                  </p>
+                </div>
+              </div>
+
+              <div class="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200/70 flex items-center gap-2 text-[11px] text-emerald-800 font-medium">
+                <i data-lucide="info" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span id="intervalActiveStatus">Status: Mencatat data sensor setiap <strong>5 menit</strong> (foto tidak otomatis).</span>
+              </div>
+            </div>
+
+            <!-- Kolom 2: Hapus Data Per Berapa Lama (Retensi) -->
+            <div class="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-4 flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-800">Retensi &amp; Pembersihan Data</h4>
+                    <p class="text-[11px] text-slate-500">Hapus data riwayat lama secara otomatis</p>
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-1">
+                  <label for="selectRetentionDays" class="text-xs font-semibold text-slate-700 block">
+                    Batas Waktu Penyimpanan (Database &amp; Foto)
+                  </label>
+                  <div class="relative">
+                    <select id="selectRetentionDays" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold text-slate-800 focus:outline-rose-500 focus:border-rose-500 shadow-2xs">
+                      <option value="1">🗑️ Hapus data lebih lama dari 1 Hari (24 Jam)</option>
+                      <option value="3">🗑️ Hapus data lebih lama dari 3 Hari</option>
+                      <option value="7" selected>🗑️ Hapus data lebih lama dari 7 Hari (1 Minggu - Rekomendasi)</option>
+                      <option value="14">🗑️ Hapus data lebih lama dari 14 Hari (2 Minggu)</option>
+                      <option value="30">🗑️ Hapus data lebih lama dari 30 Hari (1 Bulan)</option>
+                      <option value="90">🗑️ Hapus data lebih lama dari 90 Hari (3 Bulan)</option>
+                      <option value="0">📦 Jangan Hapus Otomatis (Simpan Selamanya)</option>
+                    </select>
+                  </div>
+                  <p class="text-[11px] text-slate-500 leading-relaxed">
+                    Data sensor dan file foto tanaman yang umurnya melebihi batas waktu ini akan otomatis dihapus berkala agar database MySQL dan penyimpanan laptop tidak penuh.
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-2 flex flex-col gap-2">
+                <button id="btnPurgeNow" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl transition border border-rose-200/80 flex items-center justify-center gap-1.5 text-xs cursor-pointer shadow-2xs">
+                  <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                  <span id="btnPurgeNowText">Bersihkan Data Kedaluwarsa Sekarang</span>
+                </button>
+                <div id="purgeResultNotice" class="hidden p-2.5 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 text-center font-medium"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jam Aktif Operasional Gantry Otomatis (Dari Jam Berapa Sampai Jam Berapa) -->
+          <div class="p-4 bg-indigo-50/50 rounded-2xl border border-indigo-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-800">Jam Operasional Patroli Gantry Otomatis</h4>
+                <p class="text-[11px] text-slate-500">Gantry hanya bergerak &amp; memotret otomatis di dalam rentang jam ini (di luar jam ini akan istirahat).</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+              <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1.5">
+                <span class="text-slate-500 font-semibold">Mulai:</span>
+                <input type="time" id="settingsPatrolStartTime" value="07:00" class="font-mono font-bold text-slate-800 focus:outline-none">
+              </div>
+              <span class="text-slate-400 font-bold">s/d</span>
+              <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1.5">
+                <span class="text-slate-500 font-semibold">Selesai:</span>
+                <input type="time" id="settingsPatrolEndTime" value="17:00" class="font-mono font-bold text-slate-800 focus:outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sipetik-card p-6 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-xs">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                  Pengaturan Resolusi &amp; Penalaan Kamera
+                  <span class="text-[10px] bg-emerald-50 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full font-mono border border-emerald-200">ArduCAM / OV2640 / OV5642</span>
+                </h3>
+                <p class="text-xs text-slate-400">Atur resolusi foto snapshot (640x480 VGA, 320x240, dll), ketajaman warna, dan orientasi lensa kamera.</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btnResetSafeCam" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset Default</span>
+              </button>
+              <button id="btnTestCaptureSnapshot" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                <i data-lucide="aperture" class="w-4 h-4"></i>
+                <span id="btnTestCaptureText">Ambil Foto Uji Coba</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 1. Resolusi Foto Kamera (Framesize) -->
+            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-2">
+              <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="maximize" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Resolusi Foto
+              </label>
+              <select data-cam-var="framesize" class="cam-ctrl-select w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold text-slate-800 focus:outline-emerald-500 shadow-2xs">
+                <option value="9" selected>📸 640 x 480 (VGA - Rekomendasi AI)</option>
+                <option value="12">📸 320 x 240 (QVGA - Cepat)</option>
+                <option value="10">📸 480 x 320 (HVGA)</option>
+                <option value="8">📸 800 x 600 (SVGA - Super Tajam)</option>
+                <option value="7">📸 1024 x 768 (XGA)</option>
+                <option value="5">📸 1600 x 1200 (UXGA - 2MP/5MP)</option>
+              </select>
+              <p class="text-[10px] text-slate-500">Resolusi 640x480 memberikan detail daun yang tajam untuk akurasi Roboflow AI.</p>
+            </div>
+
+            <!-- 2. Kualitas Kompresi JPEG -->
+            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-2">
+              <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                Kualitas Gambar
+              </label>
+              <select data-cam-var="quality" class="cam-ctrl-select w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold text-slate-800 focus:outline-emerald-500 shadow-2xs">
+                <option value="10">Kualitas Super Jernih (Q10)</option>
+                <option value="12" selected>Kualitas Tinggi (Q12 - Rekomendasi)</option>
+                <option value="15">Kualitas Standar (Q15)</option>
+                <option value="20">Ringan / Cepat (Q20)</option>
+                <option value="30">Kompresi Tinggi (Q30)</option>
+              </select>
+              <p class="text-[10px] text-slate-500">Semakin rendah angkanya, semakin tinggi ketajaman gambar.</p>
+            </div>
+
+            <!-- 3. Keseimbangan Putih (White Balance) -->
+            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-2">
+              <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="sun" class="w-3.5 h-3.5 text-orange-500"></i>
+                Keseimbangan Cahaya (AWB)
+              </label>
+              <select data-cam-var="wb_mode" class="cam-ctrl-select w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold text-slate-800 focus:outline-emerald-500 shadow-2xs">
+                <option value="0" selected>Otomatis (Auto AWB)</option>
+                <option value="1">Cerah Siang / Sinar Matahari (Sunny)</option>
+                <option value="2">Mendung / Berawan (Cloudy)</option>
+                <option value="3">Ruangan Kantor (Office / Fluorescent)</option>
+                <option value="4">Lampu Kuning Rumah (Home / Warm)</option>
+              </select>
+              <p class="text-[10px] text-slate-500">Pilih Sunny jika foto daun terlihat pucat agar warna hijau alami keluar.</p>
+            </div>
+
+            <!-- 4. Efek Warna Khusus -->
+            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-2">
+              <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-teal-600"></i>
+                Efek Filter Warna
+              </label>
+              <select data-cam-var="special_effect" class="cam-ctrl-select w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold text-slate-800 focus:outline-emerald-500 shadow-2xs">
+                <option value="0" selected>Warna Alami (Normal No Effect)</option>
+                <option value="2">Hitam Putih (Grayscale)</option>
+                <option value="4">Penguatan Hijau (Green Tint)</option>
+                <option value="1">Negatif (Invert)</option>
+                <option value="6">Sepia Klasik</option>
+              </select>
+              <p class="text-[10px] text-slate-500">Gunakan Normal No Effect untuk akurasi pendeteksian AI.</p>
+            </div>
+          </div>
+
+          <!-- Slider Parameter Citra: Brightness, Contrast, Saturation, Exposure -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <!-- Brightness -->
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+              <div class="flex justify-between text-xs mb-1.5 font-bold">
+                <span class="text-slate-600">Brightness</span>
+                <span id="val_bri" class="font-mono text-emerald-700">0</span>
+              </div>
+              <input type="range" min="-4" max="4" value="0" data-cam-var="bri" class="cam-ctrl-range w-full accent-emerald-600 cursor-pointer">
+            </div>
+
+            <!-- Contrast -->
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+              <div class="flex justify-between text-xs mb-1.5 font-bold">
+                <span class="text-slate-600">Contrast</span>
+                <span id="val_con" class="font-mono text-emerald-700">0</span>
+              </div>
+              <input type="range" min="-4" max="4" value="0" data-cam-var="con" class="cam-ctrl-range w-full accent-emerald-600 cursor-pointer">
+            </div>
+
+            <!-- Saturation -->
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+              <div class="flex justify-between text-xs mb-1.5 font-bold">
+                <span class="text-slate-600">Saturation (Kepekatan Hijau)</span>
+                <span id="val_sat" class="font-mono text-emerald-700">0</span>
+              </div>
+              <input type="range" min="-4" max="4" value="0" data-cam-var="sat" class="cam-ctrl-range w-full accent-emerald-600 cursor-pointer">
+            </div>
+
+            <!-- Exposure -->
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+              <div class="flex justify-between text-xs mb-1.5 font-bold">
+                <span class="text-slate-600">Exposure</span>
+                <span id="val_exp" class="font-mono text-emerald-700">0</span>
+              </div>
+              <input type="range" min="-5" max="5" value="0" data-cam-var="exp" class="cam-ctrl-range w-full accent-emerald-600 cursor-pointer">
+            </div>
+          </div>
+
+          <!-- Flip & Mirror -->
+          <div class="flex items-center gap-6 pt-1 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 select-none">
+              <input type="checkbox" data-cam-var="vflip" class="cam-ctrl-check rounded accent-emerald-600 w-4 h-4">
+              <span>Balik Vertikal (V-Flip)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 select-none">
+              <input type="checkbox" data-cam-var="hmirror" class="cam-ctrl-check rounded accent-emerald-600 w-4 h-4">
+              <span>Cermin Horizontal (H-Mirror)</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 5: KONTROL STEPPER (HALAMAN TERSENDIRI)                          -->
+      <!-- ===================================================================== -->
+      <section id="viewStepper" class="hidden space-y-6">
+        <div class="sipetik-card p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shadow-xs">
+                <i data-lucide="move" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-slate-800 flex items-center gap-2 flex-wrap">
+                  Kontrol Stepper
+                  <span id="stepperWifiBadge" class="text-[10px] bg-amber-50 text-amber-700 font-bold px-2.5 py-0.5 rounded-full border border-amber-200">Menunggu UNO Q Wi-Fi...</span>
+                  <span id="stepperBleBadge" class="text-[10px] bg-slate-100 text-slate-600 font-bold px-2.5 py-0.5 rounded-full border border-slate-200">ESP32 BLE: --</span>
+                </h3>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStepperZero" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="Jadikan posisi saat ini sebagai titik (0, 0)">
+                <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                <span>Set Nol (0,0)</span>
+              </button>
+              <button id="btnStepperHome" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Mundur semua motor ke Limit Switch">
+                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                <span>Home ke Limit (0,0)</span>
+              </button>
+              <button id="btnStepperEmergencyStop" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                <i data-lucide="octagon" class="w-3.5 h-3.5"></i>
+                <span>STOP</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- BARIS STATUS LIVE 3 MOTOR (KOTAK OTOMATIS JADI MERAH SAAT LIMIT AKTIF) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Motor 1 (Y1) -->
+            <div id="cardMotor1" class="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/80 flex flex-col justify-between gap-3 transition-colors duration-200">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-bold text-slate-800">Sumbu Y1</div>
+                <span class="text-xs text-slate-500">Pos: <strong id="posM1Val" class="font-mono text-emerald-700">0</strong></span>
+              </div>
+              <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-200/70">
+                <button data-test-motor="0" data-test-dir="-1" class="btn-indiv-motor px-3 py-1.5 bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 rounded-lg text-xs font-bold transition cursor-pointer" title="Tes Sumbu Y1 Mundur">Mundur</button>
+                <button data-test-motor="0" data-test-dir="1" class="btn-indiv-motor px-3 py-1.5 bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 rounded-lg text-xs font-bold transition cursor-pointer" title="Tes Sumbu Y1 Maju">Maju</button>
+              </div>
+            </div>
+
+            <!-- Motor 2 (Y2) -->
+            <div id="cardMotor2" class="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/80 flex flex-col justify-between gap-3 transition-colors duration-200">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-bold text-slate-800">Sumbu Y2</div>
+                <span class="text-xs text-slate-500">Pos: <strong id="posM2Val" class="font-mono text-emerald-700">0</strong></span>
+              </div>
+              <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-200/70">
+                <button data-test-motor="1" data-test-dir="-1" class="btn-indiv-motor px-3 py-1.5 bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 rounded-lg text-xs font-bold transition cursor-pointer" title="Tes Sumbu Y2 Mundur">Mundur</button>
+                <button data-test-motor="1" data-test-dir="1" class="btn-indiv-motor px-3 py-1.5 bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 rounded-lg text-xs font-bold transition cursor-pointer" title="Tes Sumbu Y2 Maju">Maju</button>
+              </div>
+            </div>
+
+            <!-- Motor 3 (X3) -->
+            <div id="cardMotor3" class="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/80 flex flex-col justify-between gap-3 transition-colors duration-200">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-bold text-slate-800">Sumbu X3</div>
+                <span class="text-xs text-slate-500">Pos: <strong id="posM3Val" class="font-mono text-indigo-700">0</strong></span>
+              </div>
+              <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-200/70">
+                <button data-test-motor="2" data-test-dir="-1" class="btn-indiv-motor px-3 py-1.5 bg-white hover:bg-indigo-600 text-slate-700 hover:text-white border border-slate-200 rounded-lg text-xs font-bold transition cursor-pointer" title="Tes Sumbu X3 Mundur">Mundur</button>
+                <button data-test-motor="2" data-test-dir="1" class="btn-indiv-motor px-3 py-1.5 bg-white hover:bg-indigo-600 text-slate-700 hover:text-white border border-slate-200 rounded-lg text-xs font-bold transition cursor-pointer" title="Tes Sumbu X3 Maju">Maju</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BARIS TENGAH: KONTROL ARAH X-Y + MEMORI TITIK LOKASI -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Panel Kiri: D-Pad Jogging (Atas/Bawah = Y (M1+M2), Kiri/Kanan = X (M3)) -->
+            <div class="lg:col-span-5 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 flex flex-col justify-between gap-4 h-full">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Kontrol Arah X-Y</span>
+                <div class="flex items-center gap-1.5 text-xs">
+                  <span class="text-slate-500 font-medium">Langkah:</span>
+                  <select id="stepperStepSize" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800">
+                    <option value="50">50 step</option>
+                    <option value="100">100 step</option>
+                    <option value="200" selected>200 step (1 putaran)</option>
+                    <option value="400">400 step (2 putaran)</option>
+                    <option value="1000">1000 step (5 putaran)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- D-Pad (Atas/Bawah = Y+ / Y- [M1+M2], Kiri/Kanan = X- / X+ [M3]) -->
+              <div class="grid grid-cols-3 gap-2 max-w-[230px] mx-auto py-1">
+                <div></div>
+                <button id="btnJogYPlus" class="p-3 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl shadow-2xs flex flex-col items-center justify-center gap-0.5 text-slate-700 hover:text-indigo-700 font-bold text-xs transition cursor-pointer active:scale-95">
+                  <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                  <span>Y+</span>
+                </button>
+                <div></div>
+
+                <button id="btnJogXMinus" class="p-3 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl shadow-2xs flex flex-col items-center justify-center gap-0.5 text-slate-700 hover:text-indigo-700 font-bold text-xs transition cursor-pointer active:scale-95">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                  <span>X-</span>
+                </button>
+                <button id="btnJogHomeCenter" class="p-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl shadow-2xs flex flex-col items-center justify-center gap-0.5 text-amber-700 font-bold text-[11px] transition cursor-pointer active:scale-95" title="Homing ke Limit Switch (0,0)">
+                  <i data-lucide="crosshair" class="w-4 h-4"></i>
+                  <span>0,0</span>
+                </button>
+                <button id="btnJogXPlus" class="p-3 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl shadow-2xs flex flex-col items-center justify-center gap-0.5 text-slate-700 hover:text-indigo-700 font-bold text-xs transition cursor-pointer active:scale-95">
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  <span>X+</span>
+                </button>
+
+                <div></div>
+                <button id="btnJogYMinus" class="p-3 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl shadow-2xs flex flex-col items-center justify-center gap-0.5 text-slate-700 hover:text-indigo-700 font-bold text-xs transition cursor-pointer active:scale-95">
+                  <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                  <span>Y-</span>
+                </button>
+                <div></div>
+              </div>
+
+              <!-- Koordinat Aktif -->
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="p-2.5 bg-white rounded-xl border border-slate-200 text-center">
+                  <div class="text-[10px] font-bold text-slate-400 uppercase">Posisi X (M3)</div>
+                  <div id="stepperPosXVal" class="text-base font-extrabold font-mono text-indigo-700">0</div>
+                </div>
+                <div class="p-2.5 bg-white rounded-xl border border-slate-200 text-center">
+                  <div class="text-[10px] font-bold text-slate-400 uppercase">Posisi Y (M1+M2)</div>
+                  <div id="stepperPosYVal" class="text-base font-extrabold font-mono text-emerald-700">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Kanan: Memori Titik Lokasi & Urutan Foto (Waypoints) -->
+            <div class="lg:col-span-7 p-4 bg-indigo-50/50 rounded-2xl border border-indigo-200/70 space-y-4 h-full flex flex-col justify-between">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600"></i>
+                    Memori Titik Lokasi &amp; Urutan Pengambilan Foto
+                  </h4>
+                  <p class="text-[11px] text-slate-500">Simpan titik X &amp; Y untuk tiap tanaman/pot, atur urutannya, lalu jalankan foto berurutan otomatis.</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="btnClearAllWaypoints" class="px-3 py-2 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Hapus Semua</span>
+                  </button>
+                  <button id="btnRunWaypointSequence" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <i data-lucide="play-circle" class="w-4 h-4"></i>
+                    <span id="btnRunWaypointSeqText">Jalankan Urutan &amp; Foto</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Form Simpan Titik Posisi Sekarang -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-5">
+                  <label class="text-[11px] font-semibold text-slate-600 block mb-1">Nama Lokasi / Pot (misal: Pot 1 - Selada)</label>
+                  <input type="text" id="waypointNameInput" placeholder="Contoh: Pot 1 / Rak A1" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-[11px] font-semibold text-slate-600 block mb-1">Koordinat X</label>
+                  <input type="number" id="waypointXInput" min="0" value="0" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold font-mono text-slate-800">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-[11px] font-semibold text-slate-600 block mb-1">Koordinat Y</label>
+                  <input type="number" id="waypointYInput" min="0" value="0" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold font-mono text-slate-800">
+                </div>
+                <div class="sm:col-span-3">
+                  <button id="btnSaveWaypoint" class="w-full px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+                    <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                    <span>Simpan Titik</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Daftar Urutan Waypoint -->
+              <div id="stepperWaypointsList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                <div class="text-xs text-slate-400 text-center py-3 bg-white/70 rounded-xl border border-dashed border-slate-200">
+                  Belum ada titik lokasi tersimpan. Gerakkan X/Y atau isi koordinat di atas lalu klik "Simpan Titik".
+                </div>
+              </div>
+
+              <!-- Jadwal Patroli Gantry Otomatis (Misal Tiap 1 Jam: Titik 1 Stop Foto -> Titik 2 Stop Foto -> Home) -->
+              <div class="p-3 bg-white/90 rounded-xl border border-indigo-200/80 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800 select-none">
+                    <input type="checkbox" id="chkPatrolEnabled" class="rounded accent-indigo-600 w-4 h-4">
+                    <span>Patroli Gantry Otomatis</span>
+                  </label>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-500 font-medium">Jadwal:</span>
+                    <select id="selectPatrolInterval" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800">
+                      <option value="15">Tiap 15 Menit</option>
+                      <option value="30">Tiap 30 Menit</option>
+                      <option value="60" selected>Tiap 1 Jam (60 Menit)</option>
+                      <option value="120">Tiap 2 Jam</option>
+                      <option value="360">Tiap 6 Jam</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 border-t border-slate-100">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-slate-500 font-medium">Jam Aktif:</span>
+                    <input type="time" id="patrolStartTime" value="07:00" class="bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-0.5 font-mono font-bold text-slate-800">
+                    <span class="text-slate-400">–</span>
+                    <input type="time" id="patrolEndTime" value="17:00" class="bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-0.5 font-mono font-bold text-slate-800">
+                  </div>
+                  <label class="flex items-center gap-1.5 cursor-pointer text-slate-600 font-medium select-none">
+                    <input type="checkbox" id="chkPatrolReturnHome" checked class="rounded accent-emerald-600 w-3.5 h-3.5">
+                    <span>Kembali ke Home (0,0) setelah selesai</span>
+                  </label>
+                </div>
+                <div class="text-[11px] text-right">
+                  <span id="patrolLiveStatus" class="font-semibold text-indigo-700">Siap</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN PALING BAWAH: 2 PANEL (GERAK KE KOORDINAT TARGET & KECEPATAN/KONFIGURASI DRIVER) -->
+          <div class="space-y-4 pt-2 border-t border-slate-100">
+            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-3">
+              <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-indigo-600"></i>
+                Gerak ke Koordinat Target (X, Y)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500 block mb-1">Target X (step)</label>
+                  <input type="number" id="stepperTargetX" min="0" value="400" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold font-mono text-slate-800">
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500 block mb-1">Target Y (step)</label>
+                  <input type="number" id="stepperTargetY" min="0" value="400" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold font-mono text-slate-800">
+                </div>
+                <button id="btnStepperMoveTarget" class="w-full px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>Gerak ke (X, Y)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-3">
+              <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Kecepatan, Batas Rel &amp; Konfigurasi Pin Driver (D8 / X2)
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-end">
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500 block mb-1">Kecepatan (step/dtk)</label>
+                  <select id="stepperSpeedSps" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold font-mono text-slate-800">
+                    <option value="150">150 sps (Halus)</option>
+                    <option value="300" selected>300 sps (Default)</option>
+                    <option value="500">500 sps (Cepat)</option>
+                    <option value="800">800 sps (Turbo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500 block mb-1">Max X (step)</label>
+                  <input type="number" id="stepperMaxX" min="100" value="5000" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold font-mono text-slate-800">
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500 block mb-1">Max Y (step)</label>
+                  <input type="number" id="stepperMaxY" min="100" value="5000" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold font-mono text-slate-800">
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-5 pt-1 text-xs">
+                <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 select-none">
+                  <input type="checkbox" id="chkInvertX2" class="rounded accent-indigo-600 w-4 h-4">
+                  <span>Balik Arah Motor 2 (X2 dipasang berhadapan)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 select-none">
+                  <input type="checkbox" id="chkHoldMotors" class="rounded accent-emerald-600 w-4 h-4">
+                  <span>Tahan Torsi Saat Diam (Pin EN D8 = LOW)</span>
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">
+                <span>Perintah terakhir: <strong id="stepperLastCmdText" class="font-mono text-slate-700">-</strong></span>
+                <span id="stepperStatusNote" class="text-indigo-600 font-medium"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DIALOG: SETUP GOOGLE GEMINI AI KEY                                  -->
+  <!-- ========================================================================= -->
+  <div id="geminiModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-800 text-sm">Hubungkan Google Gemini AI</h3>
+        </div>
+        <button id="btnCloseGeminiModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <p>Integrasikan <strong>Google Gemini AI (1.5 / 2.0 / 2.5 Flash)</strong> ke PestGuard agar bisa menjawab pertanyaan apa pun seputar penyakit daun, hama padi, pemupukan, dan dosis obat secara cerdas dan mendalam!</p>
+        
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-[11px]">
+          <div class="font-semibold text-slate-700 flex items-center gap-1">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-blue-500"></i>
+            Cara dapat API Key Gratis (100% Free):
+          </div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-500">
+            <li>Buka <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-emerald-600 font-bold underline">Google AI Studio (Klik di sini)</a></li>
+            <li>Login dengan akun Google Anda</li>
+            <li>Klik tombol <strong>"Create API key"</strong></li>
+            <li>Copy API key yang muncul dan paste di bawah ini:</li>
+          </ol>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="geminiApiKeyInput" class="block font-bold text-slate-700 text-[11px]">Google Gemini API Key:</label>
+          <input type="password" id="geminiApiKeyInput" placeholder="Paste API Key Anda (AIzaSy...)" class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none rounded-xl px-3.5 py-2 text-xs font-mono text-slate-800">
+        </div>
+
+        <div id="geminiNoticeMsg" class="hidden p-2.5 rounded-xl text-xs"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="btnRemoveGeminiKey" class="px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50 rounded-lg transition font-medium hidden cursor-pointer">Hapus Key</button>
+        <button id="btnSaveGeminiKey" class="ml-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span>Simpan & Aktifkan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MOBILE BOTTOM DOCK (NAVIGASI KHUSUS LAYAR HP < 768px)                     -->
+  <!-- ========================================================================= -->
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#dbebe0] px-2 py-1.5 flex items-center justify-around shadow-lg mobile-bottom-dock">
+    <a href="#dashboard" class="mobile-nav-item active flex flex-col items-center justify-center py-1 px-2 rounded-xl transition cursor-pointer" data-view="viewDashboard">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Dasbor</span>
+    </a>
+    <a href="#sensordata" class="mobile-nav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl transition cursor-pointer" data-view="viewSensorData">
+      <i data-lucide="database" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Sensor</span>
+    </a>
+    <a href="#photos" class="mobile-nav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl transition cursor-pointer relative" data-view="viewPhotos">
+      <i data-lucide="camera" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Galeri</span>
+      <span id="badgeMobilePhotoCount" class="absolute -top-1 right-2 text-[9px] font-bold bg-emerald-600 text-white px-1.5 py-0.2 rounded-full">0</span>
+    </a>
+    <a href="#alerts" class="mobile-nav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl transition cursor-pointer" data-view="viewAlerts">
+      <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Peringatan</span>
+    </a>
+    <a href="#stepper" class="mobile-nav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl transition cursor-pointer" data-view="viewStepper">
+      <i data-lucide="move" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Stepper</span>
+    </a>
+    <a href="#settings" class="mobile-nav-item flex flex-col items-center justify-center py-1 px-2 rounded-xl transition cursor-pointer" data-view="viewSettings">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Setelan</span>
+    </a>
+  </nav>
+
+  <!-- Modal Konfirmasi Hapus Data Sensor (Dua Tahap Terpadu dalam 1 Kotak) -->
+  <div id="modalDeleteSensorData" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      
+      <!-- TAHAP 1: PILIH MODE PENGHAPUSAN -->
+      <div id="deleteSensorStep1" class="space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-slate-800">Penghapusan Data Sensor</h4>
+          </div>
+        </div>
+
+        <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer">
+            <input type="radio" name="deleteSensorMode" value="all" checked class="text-rose-600 focus:ring-rose-500">
+            <div>
+              <span class="font-bold text-slate-800 block">Hapus Semua Data Sensor</span>
+              <span class="text-slate-500">Mengosongkan seluruh baris tabel sensor_logs dan rekap</span>
+            </div>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer">
+            <input type="radio" name="deleteSensorMode" value="older_7d" class="text-rose-600 focus:ring-rose-500">
+            <div>
+              <span class="font-bold text-slate-800 block">Hapus Data &gt; 7 Hari</span>
+              <span class="text-slate-500">Hanya menyimpan data sensor 7 hari terakhir</span>
+            </div>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer border-t border-slate-200/60 pt-2.5 mt-1">
+            <input type="checkbox" id="chkDeleteSensorPhotos" class="rounded text-rose-600 focus:ring-rose-500">
+            <div>
+              <span class="font-bold text-rose-700 block flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5"></i> Sertakan Hapus Seluruh Foto Galeri</span>
+              <span class="text-slate-500">Sekaligus bersihkan semua file foto snapshot di laptop &amp; database</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200 flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <span>Tindakan ini permanen. Data di database SQL lokal Arduino (<code>pestguard.db</code>) dan server akan ikut terhapus.</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDeleteDataModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Batal
+          </button>
+          <button type="button" onclick="showSensorDeleteConfirmStep()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Ya, Hapus Data
+          </button>
+        </div>
+      </div>
+
+      <!-- TAHAP 2: KONFIRMASI FINAL DI DALAM KOTAK MODAL YANG SAMA -->
+      <div id="deleteSensorStep2" class="space-y-4 hidden">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto ring-8 ring-rose-50">
+          <i data-lucide="alert-octagon" class="w-6 h-6"></i>
+        </div>
+        <div class="text-center space-y-1">
+          <h4 class="text-base font-bold text-slate-800">Penghapusan Data Sensor</h4>
+          <p class="text-xs text-slate-500">Yakin ingin menghapus data sensor?</p>
+        </div>
+        <div class="bg-rose-50/90 rounded-xl p-3 border border-rose-200 text-xs text-rose-900 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-rose-700 font-medium">Target Hapus:</span>
+            <span class="font-bold text-right" id="confirmSensorTargetText">Hapus Semua Data Sensor</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-rose-700 font-medium">Foto Galeri:</span>
+            <span class="font-bold" id="confirmSensorPhotoText">Tidak Dihapus</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="backToSensorDeleteStep1()" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+            Batal / Kembali
+          </button>
+          <button type="button" id="btnExecuteDeleteData" onclick="executeDeleteSensorData()" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Ya, Tetap Hapus
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus Foto Snapshot (Dua Tahap Terpadu dalam 1 Kotak) -->
+  <div id="modalDeletePhotos" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      
+      <!-- TAHAP 1: PILIH MODE FOTO -->
+      <div id="deletePhotosStep1" class="space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-slate-800">Hapus Foto Monitoring Kamera</h4>
+            <p class="text-xs text-slate-500">Pilih opsi pembersihan foto di folder snapshots &amp; database</p>
+          </div>
+        </div>
+
+        <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer">
+            <input type="radio" name="deletePhotosMode" value="all" checked class="text-rose-600 focus:ring-rose-500">
+            <div>
+              <span class="font-bold text-slate-800 block">Hapus Semua Foto</span>
+              <span class="text-slate-500">Membersihkan seluruh file foto di folder snapshots dan database</span>
+            </div>
+          </label>
+          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer">
+            <input type="radio" name="deletePhotosMode" value="older_7d" class="text-rose-600 focus:ring-rose-500">
+            <div>
+              <span class="font-bold text-slate-800 block">Hapus Foto &gt; 7 Hari</span>
+              <span class="text-slate-500">Hanya menyimpan foto pemantauan 7 hari terakhir</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200 flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <span>File fisik foto di laptop (<code>data/snapshots/</code>) dan log database akan dihapus permanen.</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDeletePhotosModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Batal
+          </button>
+          <button type="button" onclick="showPhotosDeleteConfirmStep()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Ya, Hapus Foto
+          </button>
+        </div>
+      </div>
+
+      <!-- TAHAP 2: KONFIRMASI FINAL DI DALAM KOTAK FOTO -->
+      <div id="deletePhotosStep2" class="space-y-4 hidden">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto ring-8 ring-rose-50">
+          <i data-lucide="alert-octagon" class="w-6 h-6"></i>
+        </div>
+        <div class="text-center space-y-1">
+          <h4 class="text-base font-bold text-slate-800">Yakin Ingin Menghapus Foto?</h4>
+          <p class="text-xs text-slate-500">File foto yang dihapus dari disk laptop tidak dapat dikembalikan.</p>
+        </div>
+        <div class="bg-rose-50/90 rounded-xl p-3 border border-rose-200 text-xs text-rose-900 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-rose-700 font-medium">Target Hapus:</span>
+            <span class="font-bold text-right" id="confirmPhotosTargetText">Semua File Foto</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="backToPhotosDeleteStep1()" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+            Batal / Kembali
+          </button>
+          <button type="button" id="btnExecuteDeletePhotos" onclick="executeDeletePhotos()" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Ya, Tetap Hapus
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal Tambah Tanaman Kustom Baru -->
+  <div id="modalAddCustomPlant" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="sprout" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-slate-800">Tambah Tanaman Kustom Baru</h4>
+            <p class="text-[11px] text-slate-400">Atur parameter pH, kelembapan, dan suhu ideal tanaman Anda</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAddCustomPlantModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="formAddCustomPlant" onsubmit="saveCustomPlant(event)" class="space-y-3 text-xs">
+        <!-- Nama Tanaman & Ikon -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2 space-y-1">
+            <label class="font-bold text-slate-700">Nama Tanaman <span class="text-rose-500">*</span></label>
+            <input type="text" id="customPlantName" required placeholder="Misal: Selada Romaine / Tanaman A" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-emerald-500 font-medium">
+          </div>
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700">Ikon Tanaman</label>
+            <select id="customPlantIcon" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-emerald-500 font-medium cursor-pointer">
+              <option value="🌱">🌱 Tunas</option>
+              <option value="🥬" selected>🥬 Sayuran</option>
+              <option value="🌿">🌿 Herbal</option>
+              <option value="🌾">🌾 Padi</option>
+              <option value="🍅">🍅 Tomat</option>
+              <option value="🌶️">🌶️ Cabai</option>
+              <option value="🥒">🥒 Timun</option>
+              <option value="🍈">🍈 Melon</option>
+              <option value="🍓">🍓 Stroberi</option>
+              <option value="🌸">🌸 Bunga</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Rentang pH Air Nutrisi -->
+        <div class="p-3 bg-emerald-50/60 rounded-xl border border-emerald-100 space-y-1.5">
+          <span class="font-bold text-emerald-900 block flex items-center gap-1.5">
+            <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Rentang pH Air Nutrisi (Ideal)
+          </span>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-500 font-semibold block">pH Minimum</label>
+              <input type="number" id="customPlantPhMin" step="0.1" min="0" max="14" value="5.8" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-mono font-bold focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-500 font-semibold block">pH Maksimum</label>
+              <input type="number" id="customPlantPhMax" step="0.1" min="0" max="14" value="6.5" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-mono font-bold focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Rentang Kelembapan Udara -->
+        <div class="p-3 bg-cyan-50/60 rounded-xl border border-cyan-100 space-y-1.5">
+          <span class="font-bold text-cyan-900 block flex items-center gap-1.5">
+            <i data-lucide="wind" class="w-3.5 h-3.5 text-cyan-600"></i>
+            Rentang Kelembapan Udara (%)
+          </span>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-500 font-semibold block">Kelembapan Min (%)</label>
+              <input type="number" id="customPlantHumMin" step="1" min="10" max="100" value="60" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-mono font-bold focus:outline-none focus:border-cyan-500">
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-500 font-semibold block">Kelembapan Max (%)</label>
+              <input type="number" id="customPlantHumMax" step="1" min="10" max="100" value="75" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-mono font-bold focus:outline-none focus:border-cyan-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Rentang Suhu Udara -->
+        <div class="p-3 bg-amber-50/60 rounded-xl border border-amber-100 space-y-1.5">
+          <span class="font-bold text-amber-900 block flex items-center gap-1.5">
+            <i data-lucide="thermometer" class="w-3.5 h-3.5 text-amber-600"></i>
+            Rentang Suhu Udara (°C)
+          </span>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-500 font-semibold block">Suhu Min (°C)</label>
+              <input type="number" id="customPlantTempMin" step="0.5" min="5" max="50" value="20.0" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-mono font-bold focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-500 font-semibold block">Suhu Max (°C)</label>
+              <input type="number" id="customPlantTempMax" step="0.5" min="5" max="50" value="28.0" required class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-mono font-bold focus:outline-none focus:border-amber-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Catatan / Tips Tambahan -->
+        <div class="space-y-1">
+          <label class="font-bold text-slate-700">Catatan Nutrisi / Tips Perawatan (Opsional)</label>
+          <textarea id="customPlantNotes" rows="2" placeholder="Contoh: Target AB Mix 900-1100 PPM. Ganti air tandon tiap 10 hari." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-emerald-500 text-xs"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeAddCustomPlantModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            Simpan &amp; Terapkan Tanaman
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Logic File with Cache-Buster -->
+  <script src="app.js?v=8.16"></script>
+</body>
+</html>

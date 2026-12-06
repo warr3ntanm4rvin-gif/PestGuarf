@@ -1,0 +1,17 @@
+{
+  "name": "pestguard-dashboard",
+  "version": "1.0.0",
+  "description": "PestGuard IoT Monitoring Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "mysql2": "^3.24.6"
+  }
+}
