@@ -696,9 +696,35 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 200, list);
   }
 
-  // 9. Hapus 1 Foto Snapshot (/api/delete-snapshot)
+  // 9. Hapus Foto Snapshot (Single filename ATAU Batch mode: 'all' / 'older_than_*')
   if (reqPath === '/api/delete-snapshot' && req.method === 'POST') {
     const body = await readJsonBody(req);
+    const mode = String(body.mode || '').toLowerCase();
+    if (mode === 'all') {
+      await Promise.all([
+        fbDel('snapshots_index'),
+        fbDel('snapshots_data'),
+        fbDel('stepper/photoLocations')
+      ]);
+      return sendJson(res, 200, { success: true, message: 'Semua foto snapshot berhasil dihapus.' });
+    }
+    if (mode && !body.filename) {
+      const idx = (await fbGet('snapshots_index')) || {};
+      const daysMatch = mode.match(/(\d+)/);
+      const cutoffDays = daysMatch ? parseInt(daysMatch[1], 10) : 7;
+      const cutoffMs = Date.now() - cutoffDays * 86400000;
+      const ops = [];
+      let deleted = 0;
+      Object.entries(idx).forEach(([k, v]) => {
+        const ts = v && v.id ? Number(v.id) : 0;
+        if (!ts || ts < cutoffMs) {
+          ops.push(fbDel(`snapshots_index/${k}`), fbDel(`snapshots_data/${k}`), fbDel(`stepper/photoLocations/${k}`));
+          deleted += 1;
+        }
+      });
+      await Promise.all(ops);
+      return sendJson(res, 200, { success: true, deleted, message: `${deleted} foto lama berhasil dihapus.` });
+    }
     const snapFile = path.basename(String(body.filename || ''));
     if (!snapFile) return sendJson(res, 400, { success: false, error: 'Filename kosong' });
     const key = safeFbKey(snapFile);
@@ -707,7 +733,7 @@ module.exports = async function handler(req, res) {
       fbDel(`snapshots_data/${key}`),
       fbDel(`stepper/photoLocations/${key}`)
     ]);
-    return sendJson(res, 200, { success: true, filename: snapFile });
+    return sendJson(res, 200, { success: true, filename: snapFile, message: `Foto ${snapFile} berhasil dihapus.` });
   }
 
   // 10. Hapus Data Sensor / Foto (/api/delete-sensor-data)
