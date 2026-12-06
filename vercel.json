@@ -1,5 +1,4 @@
 {
-  "outputDirectory": "web",
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.js" },
     { "source": "/snapshots/(.*)", "destination": "/api/index.js" },
