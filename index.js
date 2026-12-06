@@ -347,12 +347,13 @@ module.exports = async function handler(req, res) {
     const sensors = payload.sensors || payload;
     const boardIp = payload.ip || '';
 
-    const [queueObj, flagsObj, patrolObj, waterObj, liveMeta] = await Promise.all([
+    const [queueObj, flagsObj, patrolObj, waterObj, liveMeta, sysSettings] = await Promise.all([
       fbGet('queue/stepper_commands'),
       fbGet('live/flags'),
       fbGet('patrol'),
       fbGet('water_alert'),
-      fbGet('live/meta')
+      fbGet('live/meta'),
+      fbGet('settings/system')
     ]);
 
     const flags = flagsObj || {};
@@ -600,12 +601,15 @@ module.exports = async function handler(req, res) {
     if (patrolChanged) writes.push(fbPut('patrol/state', pSt));
     await Promise.all(writes);
 
+    const sCfg = sysSettings || { capture_interval_minutes: 5, retention_period_days: 7 };
     return sendJson(res, 200, {
       ok: true,
       force_capture: forceCaptureOut,
       stream_active: (flags.streamRequestedUntil || 0) > now,
       cam_commands: flags.pendingCamCommands || [],
-      stepper_commands: pendingCmds
+      stepper_commands: pendingCmds,
+      sensor_interval_minutes: Math.max(1, parseInt(sCfg.capture_interval_minutes, 10) || 5),
+      retention_days: Math.max(0, parseInt(sCfg.retention_period_days, 10) || 7)
     });
   }
 
@@ -1033,7 +1037,49 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  if (reqPath === '/api/record' || reqPath === '/api/settings/purge-now') {
+  if (reqPath === '/api/settings/purge-now' && req.method === 'POST') {
+    const s = (await fbGet('settings/system')) || { retention_period_days: 7 };
+    const days = parseInt(s.retention_period_days, 10);
+    if (!days || days <= 0) {
+      return sendJson(res, 200, { success: true, deletedLogs: 0, deletedPhotos: 0, message: 'Retensi diatur simpan selamanya — tidak ada data yang dihapus.' });
+    }
+    const cutoffMs = Date.now() - days * 86400000;
+    let deletedLogs = 0;
+    let deletedPhotos = 0;
+
+    const [logs, snapIdx] = await Promise.all([fbGet('history/sensor_logs'), fbGet('snapshots_index')]);
+    const ops = [];
+    if (Array.isArray(logs) && logs.length > 0) {
+      const kept = logs.filter((r) => {
+        const dt = String(r.created_at || `${r.tanggal || ''} ${r.jam || '00:00:00'}`).replace(' ', 'T');
+        const ts = new Date(dt).getTime();
+        if (!isNaN(ts) && ts < cutoffMs) {
+          deletedLogs += 1;
+          return false;
+        }
+        return true;
+      });
+      if (deletedLogs > 0) ops.push(fbPut('history/sensor_logs', kept));
+    }
+    if (snapIdx && typeof snapIdx === 'object') {
+      Object.entries(snapIdx).forEach(([k, v]) => {
+        const ts = v && v.id ? Number(v.id) : 0;
+        if (ts && ts < cutoffMs) {
+          ops.push(fbDel(`snapshots_index/${k}`), fbDel(`snapshots_data/${k}`), fbDel(`stepper/photoLocations/${k}`));
+          deletedPhotos += 1;
+        }
+      });
+    }
+    if (ops.length > 0) await Promise.all(ops);
+    return sendJson(res, 200, {
+      success: true,
+      deletedLogs,
+      deletedPhotos,
+      message: `Pembersihan selesai (> ${days} hari): ${deletedLogs} log sensor & ${deletedPhotos} foto dihapus.`
+    });
+  }
+
+  if (reqPath === '/api/record') {
     return sendJson(res, 200, { success: true });
   }
 
