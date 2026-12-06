@@ -1,14 +1,5 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "",
   "outputDirectory": "web",
-  "functions": {
-    "api/index.js": {
-      "memory": 256,
-      "maxDuration": 15
-    }
-  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.js" },
     { "source": "/snapshots/(.*)", "destination": "/api/index.js" },
