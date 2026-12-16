@@ -3229,18 +3229,136 @@ function triggerWebsiteNotification(title, message, type = 'warning') {
     }, 7000);
   }
 
-  // Native Browser Notification (Desktop Push)
+  // Native Browser / HP Notification (Mendukung Desktop & Android Chrome via Service Worker)
   if ('Notification' in window && Notification.permission === 'granted') {
-    try {
-      new Notification(`[PestGuard] ${title}`, {
-        body: message,
-        icon: 'https://cdn-icons-png.flaticon.com/512/1043/1043425.png'
-      });
-    } catch (e) {
-      console.warn('Native notification error:', e);
+    const notifTitle = `[PestGuard] ${title}`;
+    const notifOpts = {
+      body: message,
+      icon: '/favicon.svg',
+      badge: '/favicon.svg',
+      vibrate: type === 'danger' ? [300, 120, 300, 120, 300] : [180, 80, 180],
+      requireInteraction: type === 'danger',
+      tag: `pestguard-${type}-${String(title).slice(0, 18)}`
+    };
+    const showFallback = () => {
+      try {
+        new Notification(notifTitle, notifOpts);
+      } catch (e) {
+        console.warn('Native notification error:', e);
+      }
+    };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration('/sw.js')
+        .then((reg) => {
+          if (reg && typeof reg.showNotification === 'function') {
+            return reg.showNotification(notifTitle, notifOpts);
+          }
+          showFallback();
+        })
+        .catch(showFallback);
+    } else {
+      showFallback();
     }
   }
 }
+
+// 1b. Minta Izin Notifikasi Otomatis Setiap Masuk Website (Desktop & HP)
+function initAutoNotificationPrompt() {
+  if (!('Notification' in window)) return;
+
+  // Daftarkan Service Worker agar notifikasi native berjalan mulus di Chrome Android & Desktop
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  if (Notification.permission !== 'default') return;
+
+  const showPermissionBanner = () => {
+    if (Notification.permission !== 'default') return;
+    if (document.getElementById('pestguardNotifPromptBanner')) return;
+
+    const banner = document.createElement('div');
+    banner.id = 'pestguardNotifPromptBanner';
+    banner.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[9999] w-[92vw] max-w-md bg-white border border-emerald-200 shadow-2xl rounded-2xl p-4 flex items-start gap-3 transition-all duration-300';
+    banner.innerHTML = `
+      <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm text-lg">
+        🔔
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-extrabold text-slate-800">Izinkan Notifikasi PestGuard?</div>
+        <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+          Agar browser/HP langsung memberi peringatan jika <strong>air mati</strong>, <strong>pH/suhu/kelembapan bahaya</strong>, atau <strong>hama terdeteksi</strong>.
+        </p>
+        <div class="flex items-center gap-2 mt-2.5">
+          <button id="btnAllowWebNotifNow" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow-xs cursor-pointer transition">
+            Izinkan Notifikasi
+          </button>
+          <button id="btnDismissWebNotif" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold cursor-pointer transition">
+            Nanti
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(banner);
+
+    const btnAllow = document.getElementById('btnAllowWebNotifNow');
+    const btnLater = document.getElementById('btnDismissWebNotif');
+    if (btnLater) {
+      btnLater.addEventListener('click', () => banner.remove());
+    }
+    if (btnAllow) {
+      btnAllow.addEventListener('click', async () => {
+        try {
+          const perm = await Notification.requestPermission();
+          banner.remove();
+          if (perm === 'granted') {
+            triggerWebsiteNotification(
+              'Notifikasi PestGuard Aktif!',
+              'Anda akan langsung menerima peringatan jika air mati atau sensor melewati batas aman.',
+              'success'
+            );
+          }
+        } catch (e) {
+          banner.remove();
+        }
+      });
+    }
+  };
+
+  // Coba minta izin langsung saat masuk web; jika browser menahan (butuh klik user), langsung tampilkan banner 1-klik
+  setTimeout(() => {
+    if (Notification.permission !== 'default') return;
+    try {
+      const p = Notification.requestPermission();
+      if (p && typeof p.then === 'function') {
+        let settled = false;
+        p.then((perm) => {
+          settled = true;
+          if (perm === 'granted') {
+            triggerWebsiteNotification(
+              'Notifikasi PestGuard Aktif!',
+              'Peringatan otomatis aktif untuk air mati, sensor bahaya, dan deteksi hama.',
+              'success'
+            );
+          } else if (perm === 'default') {
+            showPermissionBanner();
+          }
+        }).catch(() => {
+          settled = true;
+          showPermissionBanner();
+        });
+        setTimeout(() => {
+          if (!settled && Notification.permission === 'default') showPermissionBanner();
+        }, 700);
+      } else {
+        showPermissionBanner();
+      }
+    } catch (e) {
+      showPermissionBanner();
+    }
+  }, 900);
+}
+document.addEventListener('DOMContentLoaded', initAutoNotificationPrompt);
 
 // 2. Audio Beep Alarm (Web Audio API)
 function playWarningBeep() {
@@ -3312,52 +3430,104 @@ function addAlertHistoryItem(title, desc, type = 'warning') {
 const _alertThrottle = {
   waterOffSince: 0,
   waterOffAlerted: 0,
-  wasWaterOff: false
+  wasWaterOff: false,
+  phAlerted: 0,
+  tempAlerted: 0,
+  humAlerted: 0
 };
 const ALERT_COOLDOWN_MS = 10 * 60 * 1000; // 10 menit jeda ulangi jika air masih mati
+const SENSOR_ALERT_COOLDOWN_MS = 5 * 60 * 1000; // 5 menit jeda ulangi peringatan pH/Suhu/Kelembapan
 
-// 4. Periksa Peringatan Realtime — FOKUS HANYA SAAT ALIRAN AIR MATI
+// 4. Periksa Peringatan Realtime (Air Mati + pH / Suhu / Kelembapan di luar ambang batas)
 function checkThresholdsAndAlert(data) {
   if (!data) return;
-  if (data.flow_rate === null || data.flow_rate === undefined) return;
   const now = Date.now();
-  const flow = Number(data.flow_rate);
-  if (isNaN(flow)) return;
+  const th = appState.thresholds || {};
 
-  const badge = document.getElementById('waterAlertLiveBadge');
-  if (badge) {
-    if (flow <= 0.05) {
-      badge.innerText = `AIR MATI (${flow.toFixed(2)} L/m)`;
-      badge.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-300';
-    } else {
-      badge.innerText = `Air Mengalir Normal (${flow.toFixed(2)} L/m)`;
-      badge.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300';
+  // A. Cek Aliran Air Mati
+  if (data.flow_rate !== null && data.flow_rate !== undefined) {
+    const flow = Number(data.flow_rate);
+    if (!isNaN(flow)) {
+      const badge = document.getElementById('waterAlertLiveBadge');
+      if (badge) {
+        if (flow <= 0.05) {
+          badge.innerText = `AIR MATI (${flow.toFixed(2)} L/m)`;
+          badge.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-300';
+        } else {
+          badge.innerText = `Air Mengalir Normal (${flow.toFixed(2)} L/m)`;
+          badge.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300';
+        }
+      }
+
+      if (flow <= 0.05) {
+        if (!_alertThrottle.waterOffSince) _alertThrottle.waterOffSince = now;
+        if (now - _alertThrottle.waterOffSince >= 15000) {
+          if (!_alertThrottle.wasWaterOff || (now - _alertThrottle.waterOffAlerted >= ALERT_COOLDOWN_MS)) {
+            _alertThrottle.wasWaterOff = true;
+            _alertThrottle.waterOffAlerted = now;
+            const title = 'AIR HIDROPONIK MATI!';
+            const msg = `Debit air terbaca ${flow.toFixed(2)} L/m. Segera cek pompa atau saluran air hidroponik!`;
+            triggerWebsiteNotification(title, msg, 'danger');
+            playWarningBeep();
+            addAlertHistoryItem(title, msg, 'danger');
+          }
+        }
+      } else {
+        const wasOff = _alertThrottle.wasWaterOff;
+        _alertThrottle.waterOffSince = 0;
+        _alertThrottle.wasWaterOff = false;
+        if (wasOff) {
+          const title = 'Air Hidroponik Menyala Kembali';
+          const msg = `Aliran air kembali normal: ${flow.toFixed(2)} L/m.`;
+          triggerWebsiteNotification(title, msg, 'success');
+          addAlertHistoryItem(title, msg, 'success');
+        }
+      }
     }
   }
 
-  if (flow <= 0.05) {
-    if (!_alertThrottle.waterOffSince) _alertThrottle.waterOffSince = now;
-    // Tunggu 15 detik berturut-turut agar tidak salah bunyi
-    if (now - _alertThrottle.waterOffSince >= 15000) {
-      if (!_alertThrottle.wasWaterOff || (now - _alertThrottle.waterOffAlerted >= ALERT_COOLDOWN_MS)) {
-        _alertThrottle.wasWaterOff = true;
-        _alertThrottle.waterOffAlerted = now;
-        const title = 'AIR HIDROPONIK MATI!';
-        const msg = `Debit air terbaca ${flow.toFixed(2)} L/m. Segera cek pompa atau saluran air hidroponik!`;
-        triggerWebsiteNotification(title, msg, 'danger');
-        playWarningBeep();
-        addAlertHistoryItem(title, msg, 'danger');
-      }
+  // B. Cek pH Air di luar batas aman
+  if (data.ph !== null && data.ph !== undefined && !isNaN(Number(data.ph))) {
+    const ph = Number(data.ph);
+    const phMin = Number(th.phMin ?? 5.5);
+    const phMax = Number(th.phMax ?? 6.5);
+    if ((ph < phMin || ph > phMax) && (now - _alertThrottle.phAlerted >= SENSOR_ALERT_COOLDOWN_MS)) {
+      _alertThrottle.phAlerted = now;
+      const title = 'pH Air di Luar Batas Aman!';
+      const msg = `pH saat ini ${ph.toFixed(2)} (batas aman: ${phMin}–${phMax}). Segera cek larutan nutrisi!`;
+      triggerWebsiteNotification(title, msg, 'danger');
+      playWarningBeep();
+      addAlertHistoryItem(title, msg, 'danger');
     }
-  } else {
-    const wasOff = _alertThrottle.wasWaterOff;
-    _alertThrottle.waterOffSince = 0;
-    _alertThrottle.wasWaterOff = false;
-    if (wasOff) {
-      const title = 'Air Hidroponik Menyala Kembali';
-      const msg = `Aliran air kembali normal: ${flow.toFixed(2)} L/m.`;
-      triggerWebsiteNotification(title, msg, 'success');
-      addAlertHistoryItem(title, msg, 'success');
+  }
+
+  // C. Cek Suhu Udara di luar batas aman
+  if (data.temp !== null && data.temp !== undefined && !isNaN(Number(data.temp))) {
+    const temp = Number(data.temp);
+    const tMin = Number(th.tempMin ?? 20);
+    const tMax = Number(th.tempMax ?? 28);
+    if ((temp < tMin || temp > tMax) && (now - _alertThrottle.tempAlerted >= SENSOR_ALERT_COOLDOWN_MS)) {
+      _alertThrottle.tempAlerted = now;
+      const title = 'Suhu Greenhouse di Luar Batas!';
+      const msg = `Suhu saat ini ${temp.toFixed(1)}°C (batas aman: ${tMin}–${tMax}°C).`;
+      triggerWebsiteNotification(title, msg, 'warning');
+      playWarningBeep();
+      addAlertHistoryItem(title, msg, 'warning');
+    }
+  }
+
+  // D. Cek Kelembapan Udara di luar batas aman
+  if (data.humidity !== null && data.humidity !== undefined && !isNaN(Number(data.humidity))) {
+    const hum = Number(data.humidity);
+    const hMin = Number(th.humMin ?? 55);
+    const hMax = Number(th.humMax ?? 75);
+    if ((hum < hMin || hum > hMax) && (now - _alertThrottle.humAlerted >= SENSOR_ALERT_COOLDOWN_MS)) {
+      _alertThrottle.humAlerted = now;
+      const title = 'Kelembapan di Luar Batas!';
+      const msg = `Kelembapan saat ini ${hum.toFixed(1)}% (batas aman: ${hMin}–${hMax}%).`;
+      triggerWebsiteNotification(title, msg, 'warning');
+      playWarningBeep();
+      addAlertHistoryItem(title, msg, 'warning');
     }
   }
 }
