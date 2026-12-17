@@ -607,7 +607,7 @@ window.resetPhotoPeriodFilter = resetPhotoPeriodFilter;
 // Inisialisasi Cache Hasil Roboflow dari LocalStorage
 if (!appState.roboflowHistory) {
   try {
-    appState.roboflowHistory = JSON.parse(localStorage.getItem('pestguard_roboflow_results_v6') || '{}');
+    appState.roboflowHistory = JSON.parse(localStorage.getItem('pestguard_roboflow_results_v7') || '{}');
   } catch (e) {
     appState.roboflowHistory = {};
   }
@@ -705,7 +705,7 @@ async function runAiInspectionOnCurrentPhoto() {
     // Simpan ke riwayat lokal
     appState.roboflowHistory[active.filename] = data;
     try {
-      localStorage.setItem('pestguard_roboflow_results_v6', JSON.stringify(appState.roboflowHistory));
+      localStorage.setItem('pestguard_roboflow_results_v7', JSON.stringify(appState.roboflowHistory));
     } catch (e) {}
 
     // Tampilkan hasil di modal (lingkaran & diagnosis)
@@ -905,7 +905,7 @@ async function runBatchAiInspection() {
   }
 
   try {
-    localStorage.setItem('pestguard_roboflow_results_v6', JSON.stringify(appState.roboflowHistory));
+    localStorage.setItem('pestguard_roboflow_results_v7', JSON.stringify(appState.roboflowHistory));
   } catch (e) {}
 
   if (btn) btn.disabled = false;
@@ -1020,7 +1020,7 @@ async function processAutoScanQueue() {
     if (data.success) {
       appState.roboflowHistory[photo.filename] = data;
       try {
-        localStorage.setItem('pestguard_roboflow_results_v6', JSON.stringify(appState.roboflowHistory));
+        localStorage.setItem('pestguard_roboflow_results_v7', JSON.stringify(appState.roboflowHistory));
       } catch (e) {}
 
       // Langsung perbarui kartu pada galeri seketika!
